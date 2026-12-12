@@ -5,7 +5,7 @@ The public repository builds Community. Pro is distributed separately.
 | Aspect                       | Community                                                               | Pro                                                                                      |
 | ---------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Binary                       | `nglaunch`                                                              | `nglaunch-pro`                                                                           |
-| Package                      | `@nglaunch/cli` (npm publication pending)                               | `@nglaunch/pro` (private tarball, never on a public registry)                            |
+| Package                      | [`@nglaunch/cli`](https://www.npmjs.com/package/@nglaunch/cli)          | `@nglaunch/pro` (private tarball, never on a public registry)                            |
 | License                      | MIT                                                                     | Commercial (honor system, no keys, no DRM, no telemetry)                                 |
 | Commands                     | doctor, compatibility, dependencies, config, audit, explain, rules, mcp | all Community commands + migrate, compare, impact, baseline create, validate, ci, report |
 | Rules                        | 32                                                                      | 41 (adds G010, G011, M001–M006, A003)                                                    |

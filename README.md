@@ -13,12 +13,21 @@ checks locally, in CI or through an AI coding agent.
 - **Private by design.** Never reads `.env`, `.npmrc`, `.yarnrc.yml`, keys or `.pnp.cjs`; redacts credentials, tokens and absolute paths.
 - **Agent-ready.** The same analyses are exposed as an MCP server (stdio) for Codex, Claude Code, Cursor and VS Code.
 
-> **Community 1.0.0 release candidate.** Build from source with Node.js 22.12+ and npm 10.
-> The npm package `@nglaunch/cli` is pending publication.
-
 ## Five-minute quickstart
 
-Try a real diagnostic on the included Nx example without installing a global CLI.
+Install [NgLaunch Community 1.0.0](https://www.npmjs.com/package/@nglaunch/cli) with Node.js 22.12 or later.
+
+```sh
+npm install --global @nglaunch/cli
+nglaunch --version
+nglaunch doctor -w path/to/your/workspace
+nglaunch dependencies -w path/to/your/workspace --package rxjs
+nglaunch doctor -w path/to/your/workspace --fail-on high
+```
+
+### Try the sample from source
+
+Run a diagnostic on the included Nx example with npm 10. This path does not require a global installation.
 
 ```sh
 git clone https://github.com/NobleciasDaniel/nglaunch-community.git
@@ -28,14 +37,7 @@ npm run build
 node dist/community/bin/nglaunch.mjs doctor -w fixtures/synthetic/nx-monorepo
 ```
 
-To install the CLI from this checkout, run `npm run smoke` to pack and test it, then run
-
-```sh
-npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.0.tgz
-nglaunch doctor -w path/to/your/workspace
-nglaunch dependencies -w path/to/your/workspace --package rxjs
-nglaunch doctor -w path/to/your/workspace --fail-on high   # CI gate: exit 1 on high+ findings
-```
+See the [quickstart](docs/quickstart.md) to build a tarball for offline installation.
 
 Example output (real, from [`fixtures/synthetic/nx-monorepo`](fixtures/synthetic/nx-monorepo)):
 

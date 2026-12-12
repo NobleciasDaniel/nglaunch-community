@@ -5,8 +5,8 @@ the checkout.
 
 ## GitHub Actions (Community)
 
-Build the Community tarball using the [quickstart](../quickstart.md) and make it available
-to CI at `vendor/nglaunch-cli-1.0.0.tgz`. Verify its checksum before installing.
+Pin the CLI version when installing from npm. For environments without registry access,
+build Community using the [quickstart](../quickstart.md) and install the verified tarball with `--offline --ignore-scripts`.
 
 ```yaml
 name: nglaunch
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install --global --offline --ignore-scripts ./vendor/nglaunch-cli-1.0.0.tgz
+      - run: npm install --global --ignore-scripts @nglaunch/cli@1.0.0
       - run: nglaunch doctor --format markdown >> "$GITHUB_STEP_SUMMARY"
       - run: nglaunch doctor --fail-on high
 ```

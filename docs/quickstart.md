@@ -2,8 +2,16 @@
 
 ## 1. Install
 
-Build Community from the [GitHub source](https://github.com/NobleciasDaniel/nglaunch-community)
-while npm publication is pending. From a checkout, run
+Install [Community from npm](https://www.npmjs.com/package/@nglaunch/cli) with Node.js 22.12 or later.
+
+```sh
+npm install --global @nglaunch/cli
+nglaunch --version
+```
+
+### Optional offline installation from source
+
+To create a portable package, clone the [Community repository](https://github.com/NobleciasDaniel/nglaunch-community) and run these commands in the checkout with npm 10.
 
 ```sh
 npm ci --ignore-scripts
@@ -13,7 +21,7 @@ npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.0.tgz
 nglaunch --version
 ```
 
-Use Node.js 22.12+ and npm 10. Installing build dependencies normally needs a network connection. The installed analyzer runs offline.
+Installing build dependencies normally needs a network connection. The installed analyzer runs offline.
 
 ## 2. Scan a workspace
 

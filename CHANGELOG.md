@@ -5,9 +5,9 @@ All notable changes to NgLaunch are documented here. The format follows
 [Semantic Versioning](https://semver.org/). JSON report contracts are versioned separately by
 `schemaVersion` (see `schemas/`).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-12
 
-First release candidate. Built and verified locally; not yet published.
+First public release of [NgLaunch Community on npm](https://www.npmjs.com/package/@nglaunch/cli/v/1.0.0).
 
 ### Community (`nglaunch`, MIT)
 

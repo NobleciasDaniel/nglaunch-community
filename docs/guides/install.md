@@ -7,7 +7,7 @@
 
 ## Install
 
-Follow the [source quickstart](../quickstart.md) while npm publication is pending.
+Run `npm install --global @nglaunch/cli` with Node.js 22.12 or later. For an offline installation, see the [quickstart](../quickstart.md).
 
 ## Upgrade
 

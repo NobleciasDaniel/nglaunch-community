@@ -6,7 +6,16 @@ instala nada, nunca lee `.env` ni credenciales y no envía telemetría.
 
 ## 1. Instalar
 
-Descarga [Community desde GitHub](https://github.com/NobleciasDaniel/nglaunch-community) y ejecuta estos comandos desde la carpeta del proyecto con Node.js 22.12 o posterior y npm 10.
+Instala [Community desde npm](https://www.npmjs.com/package/@nglaunch/cli) con Node.js 22.12 o posterior.
+
+```sh
+npm install --global @nglaunch/cli
+nglaunch --version
+```
+
+### Opción para instalar sin conexión
+
+Para crear un paquete que puedas instalar sin conexión, descarga [Community desde GitHub](https://github.com/NobleciasDaniel/nglaunch-community) y ejecuta estos comandos en la carpeta del proyecto con npm 10.
 
 ```sh
 npm ci --ignore-scripts
