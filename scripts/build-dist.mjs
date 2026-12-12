@@ -121,7 +121,17 @@ for (const [edition, cfg] of Object.entries(EDITIONS)) {
   };
   writeFileSync(join(out, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
   cpSync(join(ROOT, 'schemas'), join(out, 'schemas'), { recursive: true });
-  for (const f of cfg.licenseFiles) cpSync(join(ROOT, f), join(out, f));
+  for (const f of cfg.licenseFiles) {
+    if (edition === 'community' && f === 'LICENSE') {
+      // The monorepo appends a scope note. The standalone MIT text ships with Community.
+      const [mit] = readFileSync(join(ROOT, f), 'utf8').split(
+        '\n---\nThis license covers NgLaunch Community',
+      );
+      if (!mit.startsWith('MIT License\n') || !mit.trimEnd().endsWith('SOFTWARE.'))
+        throw new Error('Unexpected Community license text');
+      writeFileSync(join(out, f), mit.trimEnd() + '\n');
+    } else cpSync(join(ROOT, f), join(out, f));
+  }
   writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), thirdPartyNotices(result.metafile, cfg.name));
   cpSync(join(ROOT, `packages/${edition}/README.dist.md`), join(out, 'README.md'));
   const size = readFileSync(join(out, 'bin', `${cfg.bin}.mjs`)).length;

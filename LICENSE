@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-This license covers NgLaunch Community (the `nglaunch` CLI and MCP server and the
-packages under packages/core, packages/adapters, packages/engine, packages/rule-data,
-packages/reporting (community entry point) and packages/community).
-NgLaunch Pro (packages/pro and the Pro reporting entry point) is NOT covered by this
-license; see LICENSE-PRO.md.

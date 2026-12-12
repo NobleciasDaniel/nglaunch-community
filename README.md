@@ -110,5 +110,5 @@ under the MIT license. Contributions are optional and do not include a Pro licen
 
 ## License
 
-NgLaunch Community is [MIT](LICENSE). Pro is licensed separately. Bundled third-party licenses are listed in each
+NgLaunch Community is [MIT](LICENSE). This covers the CLI, MCP server and shared Community packages in this repository. Pro and its reporting module are separate commercial software. Bundled third-party licenses are listed in each
 distribution's `THIRD_PARTY_NOTICES.md`.
