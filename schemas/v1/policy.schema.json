@@ -1,0 +1,136 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/policy.schema.json",
+  "title": "NgLaunch Policy",
+  "description": "NgLaunch Policy contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "failOn": {
+      "default": {
+        "severity": "high",
+        "minConfidence": "medium",
+        "newFindingsOnly": false,
+        "unknown": "warn",
+        "partialCoverage": "warn",
+        "staleBaseline": "warn"
+      },
+      "type": "object",
+      "properties": {
+        "severity": {
+          "default": "high",
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "minConfidence": {
+          "default": "medium",
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "newFindingsOnly": {
+          "default": false,
+          "type": "boolean"
+        },
+        "unknown": {
+          "default": "warn",
+          "type": "string",
+          "enum": [
+            "ignore",
+            "warn",
+            "fail"
+          ]
+        },
+        "partialCoverage": {
+          "default": "warn",
+          "type": "string",
+          "enum": [
+            "ignore",
+            "warn",
+            "fail"
+          ]
+        },
+        "staleBaseline": {
+          "default": "warn",
+          "type": "string",
+          "enum": [
+            "ignore",
+            "warn",
+            "fail"
+          ]
+        }
+      }
+    },
+    "rules": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          }
+        }
+      }
+    },
+    "allow": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3
+          },
+          "expires": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "rule",
+          "reason"
+        ]
+      }
+    },
+    "baselineMaxAgeDays": {
+      "default": 90,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}

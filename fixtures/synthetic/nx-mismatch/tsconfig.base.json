@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@acme/ui": [
+        "libs/ui/src/index.ts"
+      ]
+    }
+  }
+}

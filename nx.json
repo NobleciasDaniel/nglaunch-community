@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/package-lock.json"]
+  },
+  "targetDefaults": {
+    "build": { "dependsOn": ["^build"], "cache": true, "outputs": ["{projectRoot}/dist"] },
+    "test": { "cache": true }
+  },
+  "useInferencePlugins": false,
+  "neverConnectToCloud": true,
+  "analytics": false
+}

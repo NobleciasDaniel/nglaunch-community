@@ -1,0 +1,23 @@
+{
+  "description": "Aligned Angular 17.3 workspace with generated npm lockfile; only end-of-support warning expected.",
+  "mustInclude": [
+    "NGL-C008"
+  ],
+  "mustExclude": [
+    "NGL-C001",
+    "NGL-C002",
+    "NGL-C003",
+    "NGL-C004",
+    "NGL-C010",
+    "NGL-W001",
+    "NGL-W002",
+    "NGL-W004",
+    "NGL-D001",
+    "NGL-D002",
+    "NGL-D003",
+    "NGL-G001",
+    "NGL-G004",
+    "NGL-G005",
+    "NGL-G009"
+  ]
+}

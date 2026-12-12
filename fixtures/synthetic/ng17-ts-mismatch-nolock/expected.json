@@ -1,0 +1,14 @@
+{
+  "description": "No lockfile; TypeScript 5.6 declared against Angular 17.3 (supports >=5.2 <5.5).",
+  "mustInclude": [
+    "NGL-W002",
+    "NGL-C002"
+  ],
+  "mustExclude": [
+    "NGL-C001",
+    "NGL-C003"
+  ],
+  "confidence": {
+    "NGL-C002": "medium"
+  }
+}

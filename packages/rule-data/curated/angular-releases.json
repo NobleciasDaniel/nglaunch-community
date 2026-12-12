@@ -1,0 +1,22 @@
+{
+  "source": "https://angular.dev/reference/releases",
+  "retrieved": "2026-12-11",
+  "reviewNote": "Support windows for actively supported majors. The page states v2-v20 are no longer supported and publishes no dates for them.",
+  "majors": [
+    {
+      "major": 22,
+      "status": "active",
+      "released": "2026-06-03",
+      "activeEnds": "2027-06",
+      "ltsEnds": "2028-06"
+    },
+    {
+      "major": 21,
+      "status": "lts",
+      "released": "2025-11-19",
+      "activeEnds": "2026-06-03",
+      "ltsEnds": "2027-06"
+    }
+  ],
+  "unsupportedBelowMajor": 21
+}

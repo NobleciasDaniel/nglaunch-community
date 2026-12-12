@@ -1,0 +1,18 @@
+{
+  "name": "misaligned",
+  "private": true,
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "@angular/core": "17.3.0",
+    "@angular/common": "17.2.0",
+    "@angular/router": "16.2.12",
+    "rxjs": "6.4.0",
+    "zone.js": "0.14.4"
+  },
+  "devDependencies": {
+    "@angular/cli": "16.2.0",
+    "typescript": "5.4.5"
+  }
+}

@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to NgLaunch are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). JSON report contracts are versioned separately by
+`schemaVersion` (see `schemas/`).
+
+## [1.0.0] - Unreleased
+
+First release candidate. Built and verified locally; not yet published.
+
+### Community (`nglaunch`, MIT)
+
+- `doctor`, `compatibility`, `dependencies`, `config`, `audit`, `explain`, `rules` and `mcp` commands.
+- Offline, read-only analysis of manifests, npm (v1–v3), pnpm (v6, v9; v5 partial) and Yarn (classic, Berry) lockfiles, `angular.json`, `nx.json`/`project.json`, tsconfig and CI Node versions. Yarn Plug'n'Play is detected without evaluating `.pnp.cjs`.
+- 32 Community rules (workspace, compatibility, dependencies, configuration, audit import) backed by bundled official Angular/Nx compatibility data with source and retrieval date.
+- Terminal, Markdown and JSON output; exit codes 0/1/2/3/4; `--fail-on`, `--min-confidence`, `--require-complete`.
+- MCP server (stdio) with 5 read-only tools, pagination, response bounding, timeouts and cancellation.
+
+### Candidate corrections
+
+- Enforce file exclusions on requested names and resolved destinations.
+- Preserve all findings across UTF-8 page limits. Distinguish cancellation from timeouts.
+
+### Security
+
+- Never executes project code or scripts, never reads `.env`, `.npmrc`, `.yarnrc.yml`, keys or `.pnp.cjs`; path containment with realpath checks; prototype-pollution-safe parsing; YAML alias limits; redaction of credentials, tokens and absolute paths; no telemetry and no network access.

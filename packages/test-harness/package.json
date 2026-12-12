@@ -1,0 +1,13 @@
+{
+  "name": "@nglaunch/test-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@nglaunch/core": "1.0.0"
+  }
+}

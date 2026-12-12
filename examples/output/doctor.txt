@@ -1,0 +1,105 @@
+NgLaunch Community 1.0.0 · doctor
+Workspace: nx-integrated, npm-workspaces · package manager npm · 3 project(s)
+Versions: Angular 19.2.14 (resolved) · Nx 20.8.2 (resolved)
+Rule data 7f026f7c1e4fb7ed (sources retrieved 2026-12-11, 0 days old) · offline
+
+HIGH NGL-G001 apps/admin/tsconfig.app.json extends missing ../../tsconfig.missing.json
+  "extends": "../../tsconfig.missing.json" resolves to tsconfig.missing.json, which does not exist.
+  actual: tsconfig.missing.json  expected: -
+  evidence: apps/admin/tsconfig.app.json#/extends — "extends": "../../tsconfig.missing.json"
+  fix: Correct the "extends" path or restore the referenced tsconfig file.
+  confidence high · 05f912999b44760f
+
+MEDIUM NGL-C004 Node.js declaration ">=22.12.0" (package.json#engines.node) admits versions Angular 19.2.14 does not support
+  Angular 19.2.14 supports Node.js ^18.19.1 || ^20.11.1 || ^22.0.0.
+  actual: >=22.12.0  expected: ^18.19.1 || ^20.11.1 || ^22.0.0
+  evidence: package.json#engines.node — >=22.12.0
+  evidence: angular-versions — Angular >=19.2.0 <20.0.0: node ^18.19.1 || ^20.11.1 || ^22.0.0 (source: https://angular.dev/reference/versions, retrieved 2026-12-11)
+  fix: Update engines.node, .nvmrc, .node-version, volta or .tool-versions to a Node.js version inside the supported range.
+  confidence high · 048e8ecebcc8059c
+
+MEDIUM NGL-C008 Angular 19 is no longer supported
+  The official release page lists Angular v2 to v20 as no longer supported (retrieved 2026-12-11).
+  actual: 19.2.14  expected: >=21
+  evidence: package-lock.json#@angular/core — @angular/core@19.2.14 (resolved)
+  evidence: angular-releases — supported majors: 22, 21 (source: https://angular.dev/reference/releases, retrieved 2026-12-11)
+  fix: Plan an upgrade to an actively supported major (see `nglaunch-pro migrate`).
+  confidence high · b0796f7599791db0
+
+MEDIUM NGL-D001 yaml@1.10.3 does not satisfy 1 peer requirement(s)
+  Required by: vite@6.2.7 (needs ^2.4.2).
+  actual: yaml@1.10.3  expected: ^2.4.2
+  evidence: package-lock.json#yaml@1.10.3 — (.) > @nx/angular@20.8.2 > @nx/js@20.8.2 > babel-plugin-macros@3.1.0 > cosmiconfig@7.1.0 > yaml@1.10.3
+  evidence: package-lock.json#vite@6.2.7 — (.) > @angular/build@19.2.15 > vite@6.2.7
+  fix: Upgrade or downgrade the peer (or the package requiring it) so the resolved peer version satisfies the declared range. Avoid --force/--legacy-peer-deps.
+  confidence high · e4e95fcdf7c814cc
+
+MEDIUM NGL-D002 Peer dependency react-dom is not installed
+  Required (non-optional) by: @module-federation/data-prefetch@0.9.1 (>=16.9.0).
+  actual: absent  expected: >=16.9.0
+  evidence: package-lock.json#@module-federation/data-prefetch@0.9.1 — (.) > @nx/angular@20.8.2 > @nx/module-federation@20.8.2 > @module-federation/enhanced@0.9.1 > @module-federation/data-prefetch@0.9.1
+  fix: Add the missing peer as a dependency of the project at a version satisfying the declared range.
+  confidence high · 3e253f9cca784da8
+
+MEDIUM NGL-D002 Peer dependency react is not installed
+  Required (non-optional) by: @module-federation/data-prefetch@0.9.1 (>=16.9.0).
+  actual: absent  expected: >=16.9.0
+  evidence: package-lock.json#@module-federation/data-prefetch@0.9.1 — (.) > @nx/angular@20.8.2 > @nx/module-federation@20.8.2 > @module-federation/enhanced@0.9.1 > @module-federation/data-prefetch@0.9.1
+  fix: Add the missing peer as a dependency of the project at a version satisfying the declared range.
+  confidence high · cea6f12791c57938
+
+MEDIUM NGL-D002 Peer dependency eslint is not installed
+  Required (non-optional) by: @eslint-community/eslint-utils@4.10.1 (^6.0.0 || ^7.0.0 || >=8.0.0); @nx/eslint@20.8.2 (^8.0.0 || ^9.0.0); @typescript-eslint/type-utils@8.75.0 (^8.57.0 || ^9.0.0 || ^10.0.0); @typescript-eslint/utils@8.75.0 (^8.57.0 || ^9.0.0 || ^10.0.0).
+  actual: absent  expected: ^6.0.0 || ^7.0.0 || >=8.0.0 AND ^8.0.0 || ^9.0.0 AND ^8.57.0 || ^9.0.0 || ^10.0.0
+  evidence: package-lock.json#@eslint-community/eslint-utils@4.10.1 — (.) > @nx/angular@20.8.2 > @typescript-eslint/type-utils@8.75.0 > @typescript-eslint/utils@8.75.0 > @eslint-community/eslint-utils@4.10.1
+  evidence: package-lock.json#@nx/eslint@20.8.2 — (.) > @nx/angular@20.8.2 > @nx/eslint@20.8.2
+  fix: Add the missing peer as a dependency of the project at a version satisfying the declared range.
+  confidence high · d2978e79971873a2
+
+MEDIUM NGL-D002 Peer dependency react-refresh is not installed
+  Required (non-optional) by: @rspack/plugin-react-refresh@1.6.2 (>=0.10.0 <1.0.0).
+  actual: absent  expected: >=0.10.0 <1.0.0
+  evidence: package-lock.json#@rspack/plugin-react-refresh@1.6.2 — (.) > @nx/angular@20.8.2 > @nx/rspack@20.8.2 > @rspack/plugin-react-refresh@1.6.2
+  fix: Add the missing peer as a dependency of the project at a version satisfying the declared range.
+  confidence high · e5fc73890d851d96
+
+MEDIUM NGL-D003 3 versions of rxjs are installed
+  Versions: 7.5.7, 7.8.1, 7.8.2. Only one instance should be present in an Angular application.
+  actual: 7.5.7, 7.8.1, 7.8.2  expected: one version
+  evidence: package-lock.json#rxjs@7.5.7 — (libs/ui) > rxjs@7.5.7
+  evidence: package-lock.json#rxjs@7.8.1 — (.) > @angular-devkit/build-angular@19.2.15 > rxjs@7.8.1
+  (+1 more evidence items; use --verbose)
+  fix: Find which dependency pulls the extra version (see paths) and align it; use overrides/resolutions only as a documented last resort.
+  confidence high · da383e108d321294
+
+MEDIUM NGL-G003 apps/shop/tsconfig.app.json references missing project ./tsconfig.spec.json
+  Reference ./tsconfig.spec.json resolves to apps/shop/tsconfig.spec.json, which does not exist.
+  evidence: apps/shop/tsconfig.app.json#/references/0/path — { "path": "./tsconfig.spec.json" }
+  fix: Remove the stale reference or restore the referenced project.
+  confidence high · 477be1beb841552a
+
+MEDIUM NGL-G007 CI uses Node.js 16, unsupported by Angular 19.2.14
+  .github/workflows/ci.yml sets node-version 16; Angular 19.2.14 supports ^18.19.1 || ^20.11.1 || ^22.0.0.
+  actual: 16  expected: ^18.19.1 || ^20.11.1 || ^22.0.0
+  evidence: .github/workflows/ci.yml#/jobs/test/steps/0/with/node-version — node-version: 16
+  evidence: angular-versions — node ^18.19.1 || ^20.11.1 || ^22.0.0 (source: https://angular.dev/reference/versions, retrieved 2026-12-11)
+  fix: Use node-version-file in setup-node, or align the CI node-version with your declaration and the Angular-supported range.
+  confidence high · 22c42eb8154227f6
+
+LOW NGL-G005 Project shop target "build" uses legacy builder @angular-devkit/build-angular:browser
+  Recommended replacement: @angular-devkit/build-angular:application (or @angular/build:application).
+  actual: @angular-devkit/build-angular:browser  expected: @angular-devkit/build-angular:application (or @angular/build:application)
+  evidence: apps/shop/project.json#/targets/build/executor — @angular-devkit/build-angular:browser
+  evidence: legacy-builders — @angular-devkit/build-angular:browser: legacy (source: https://angular.dev/tools/cli/build-system-migration, retrieved 2026-12-11)
+  fix: Follow the official build-system migration guide (ng update offers an automated migration).
+  confidence medium · 34af44df49d92d42
+
+LOW NGL-G008 Node.js package.json#engines.node (>=22.12.0) and .tool-versions (20.11.1) disagree
+  Developers and tools may run different Node.js versions.
+  actual: >=22.12.0 vs 20.11.1  expected: -
+  evidence: package.json — >=22.12.0
+  evidence: .tool-versions — 20.11.1
+  fix: Pick one source of truth (for example .nvmrc) and align the others with it.
+  confidence high · 1a4cd1cb8a09ab2a
+
+FAIL · 13 finding(s): 0 critical, 1 high, 10 medium, 2 low, 0 info

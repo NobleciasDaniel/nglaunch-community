@@ -1,0 +1,2 @@
+// synthetic fixture entrypoint
+export {};

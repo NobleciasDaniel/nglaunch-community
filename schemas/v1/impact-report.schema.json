@@ -1,0 +1,177 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/impact-report.schema.json",
+  "title": "NgLaunch ImpactReport",
+  "description": "NgLaunch ImpactReport contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "reportType": {
+      "type": "string",
+      "const": "impact"
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "nglaunch"
+        },
+        "version": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string",
+          "enum": [
+            "community",
+            "pro"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "edition"
+      ],
+      "additionalProperties": false
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "oid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "oid"
+      ],
+      "additionalProperties": false
+    },
+    "head": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "oid": {
+          "type": "string"
+        },
+        "worktree": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ref",
+        "worktree"
+      ],
+      "additionalProperties": false
+    },
+    "changedFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "oldPath": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "transitive",
+              "uncertain"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "impact",
+          "reasons",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "globalChanges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "graphSource": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "suggestedValidation": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "reportType",
+    "tool",
+    "base",
+    "head",
+    "changedFiles",
+    "projects",
+    "globalChanges",
+    "graphSource",
+    "suggestedValidation",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

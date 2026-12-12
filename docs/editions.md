@@ -1,0 +1,29 @@
+# Editions
+
+The public repository builds Community. Pro is distributed separately.
+
+| Aspect                       | Community                                                               | Pro                                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Binary                       | `nglaunch`                                                              | `nglaunch-pro`                                                                           |
+| Package                      | `@nglaunch/cli` (npm publication pending)                               | `@nglaunch/pro` (private tarball, never on a public registry)                            |
+| License                      | MIT                                                                     | Commercial (honor system, no keys, no DRM, no telemetry)                                 |
+| Commands                     | doctor, compatibility, dependencies, config, audit, explain, rules, mcp | all Community commands + migrate, compare, impact, baseline create, validate, ci, report |
+| Rules                        | 32                                                                      | 41 (adds G010, G011, M001–M006, A003)                                                    |
+| Dependency path explanations | 1 path per package                                                      | up to 5 paths                                                                            |
+| Audit                        | import and correlate with lockfile                                      | + root causes and remediation candidates checked against your framework (A003)           |
+| Formats                      | terminal, Markdown, JSON                                                | + HTML, SARIF 2.1.0, agent context                                                       |
+| MCP tools                    | 5                                                                       | 12                                                                                       |
+| Support                      | GitHub issues (best effort)                                             | email support per license tier                                                           |
+
+## Isolation guarantees
+
+- Community code never imports Pro code. `npm run isolation` checks the Community bundle's input
+  graph and output for Pro sources and identifiers on every verify run.
+- The Community tarball contains only its bundle, schemas, README, MIT license and third-party notices.
+- Pro is a strict superset: every Community command, rule and MCP tool behaves identically in Pro.
+
+## Why this split
+
+Community covers what every Angular developer needs to understand a broken workspace today.
+Pro covers recurring team workflows where NgLaunch saves the most time: planning multi-major
+upgrades, reviewing branches, gating CI with baselines and policies, and feeding agents.

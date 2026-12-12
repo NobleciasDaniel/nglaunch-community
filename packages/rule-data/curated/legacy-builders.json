@@ -1,0 +1,57 @@
+{
+  "source": "https://angular.dev/tools/cli/build-system-migration",
+  "retrieved": "2026-12-11",
+  "reviewNote": "Builder identifiers documented on the official build system migration guide. 'since' is the Angular major in which the application builder (replacement) became available (v17). Findings are advisory: legacy builders may still function; ng update removes @nguniversal usages and adds @angular/ssr.",
+  "builders": [
+    {
+      "builder": "@angular-devkit/build-angular:browser",
+      "kind": "legacy",
+      "since": 17,
+      "replacement": "@angular-devkit/build-angular:application (or @angular/build:application)",
+      "severity": "low"
+    },
+    {
+      "builder": "@angular-devkit/build-angular:browser-esbuild",
+      "kind": "transitional",
+      "since": 17,
+      "replacement": "@angular-devkit/build-angular:application (or @angular/build:application)",
+      "severity": "low",
+      "note": "Compatibility builder; near drop-in replacement for browser."
+    },
+    {
+      "builder": "@angular-devkit/build-angular:server",
+      "kind": "legacy",
+      "since": 17,
+      "replacement": "application builder with server/ssr options",
+      "severity": "low"
+    },
+    {
+      "builder": "@angular-devkit/build-angular:prerender",
+      "kind": "legacy",
+      "since": 17,
+      "replacement": "application builder prerender option",
+      "severity": "low"
+    },
+    {
+      "builder": "@angular-devkit/build-angular:app-shell",
+      "kind": "legacy",
+      "since": 17,
+      "replacement": "application builder appShell option",
+      "severity": "low"
+    },
+    {
+      "builder": "@nguniversal/builders:ssr-dev-server",
+      "kind": "removed-package",
+      "since": 17,
+      "replacement": "@angular/ssr with the application builder",
+      "severity": "medium"
+    },
+    {
+      "builder": "@nguniversal/builders:prerender",
+      "kind": "removed-package",
+      "since": 17,
+      "replacement": "@angular/ssr with the application builder",
+      "severity": "medium"
+    }
+  ]
+}

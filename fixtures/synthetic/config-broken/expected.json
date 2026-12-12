@@ -1,0 +1,17 @@
+{
+  "description": "Missing extends target, extends cycle, missing reference, missing project root, legacy and removed builders, missing tsConfig, CI Node 16, .nvmrc vs engines disagreement. Node 18.19.1 is supported by Angular 19.2, so NGL-C004 must not fire.",
+  "mustInclude": [
+    "NGL-G001",
+    "NGL-G002",
+    "NGL-G003",
+    "NGL-G004",
+    "NGL-G005",
+    "NGL-G007",
+    "NGL-G008",
+    "NGL-G009"
+  ],
+  "mustExclude": [
+    "NGL-C001",
+    "NGL-C004"
+  ]
+}

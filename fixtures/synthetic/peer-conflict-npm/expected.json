@@ -1,0 +1,11 @@
+{
+  "description": "@angular/forms 16.2.12 installed with --legacy-peer-deps next to core/common 17.3.0: unmet peers on core/common and missing platform-browser peer; framework misalignment.",
+  "mustInclude": [
+    "NGL-D001",
+    "NGL-D002",
+    "NGL-C001"
+  ],
+  "mustExclude": [
+    "NGL-W004"
+  ]
+}

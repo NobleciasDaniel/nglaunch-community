@@ -1,0 +1,13 @@
+{
+  "description": "Angular 18.2 with nx 18.0 (matrix requires >=19.6) and @nx/angular 17.3; @nx/eslint plugin not declared.",
+  "mustInclude": [
+    "NGL-C005",
+    "NGL-C006",
+    "NGL-G006"
+  ],
+  "mustExclude": [
+    "NGL-C001",
+    "NGL-G004",
+    "NGL-G009"
+  ]
+}

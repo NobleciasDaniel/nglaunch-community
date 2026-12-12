@@ -1,0 +1,54 @@
+{
+  "name": "nglaunch-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NgLaunch Community — offline diagnostics for Angular and Nx workspaces.",
+  "communityRepository": "NobleciasDaniel/nglaunch-community",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "format": "biome format --write .",
+    "lint": "biome check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "schemas": "tsx scripts/generate-schemas.ts",
+    "schemas:check": "tsx scripts/generate-schemas.ts --check",
+    "rule-data:check": "node scripts/update-rule-data.mjs --check",
+    "rule-data:update": "node scripts/update-rule-data.mjs --online",
+    "build": "node scripts/build-dist.mjs",
+    "isolation": "node scripts/check-edition-isolation.mjs",
+    "smoke": "node scripts/package-smoke.mjs",
+    "release:artifacts": "node scripts/release-artifacts.mjs",
+    "bench": "node bench/perf.mjs",
+    "secrets": "node scripts/check-secrets.mjs",
+    "verify": "npm run secrets && npm run lint && npm run typecheck && npm run schemas:check && npm run rule-data:check && npm run test:coverage && npm run build && npm run isolation && npm run smoke",
+    "verify:release": "npm run verify && npm run bench && npm run release:artifacts && npm run secrets -- --release"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "^22.20.8",
+    "@types/semver": "^7.8.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.20.0",
+    "ajv-draft-04": "^1.0.0",
+    "ajv-formats": "^3.0.1",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^28.1.0",
+    "nx": "^24.1.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.0",
+    "vitest": "^5.1.2",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.12"
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "revision": "7f026f7c1e4fb7ed",
+  "oldestSourceRetrieved": "2026-12-11",
+  "newestSourceRetrieved": "2026-12-11",
+  "schemaVersion": "1.0.0",
+  "license": "Facts (version ranges) compiled from official Angular, Nx and npm registry sources; see each source URL. No upstream documentation text is reproduced.",
+  "angularVersions": {
+    "source": "https://angular.dev/reference/versions",
+    "retrieved": "2026-12-11",
+    "reviewNote": "Hand-transcribed facts (version ranges only) from the official Angular version compatibility table. Re-verify on each rule-data update.",
+    "rows": [
+      {
+        "angular": ">=22.0.0 <23.0.0",
+        "node": "^22.22.3 || ^24.15.0 || ^26.0.0",
+        "typescript": ">=6.0.0 <6.1.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "active"
+      },
+      {
+        "angular": ">=21.0.0 <22.0.0",
+        "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+        "typescript": ">=5.9.0 <6.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "lts"
+      },
+      {
+        "angular": ">=20.2.0 <21.0.0",
+        "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+        "typescript": ">=5.8.0 <6.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=20.0.0 <20.2.0",
+        "node": "^20.19.0 || ^22.12.0 || ^24.0.0",
+        "typescript": ">=5.8.0 <5.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=19.2.0 <20.0.0",
+        "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+        "typescript": ">=5.5.0 <5.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=19.1.0 <19.2.0",
+        "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+        "typescript": ">=5.5.0 <5.8.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=19.0.0 <19.1.0",
+        "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+        "typescript": ">=5.5.0 <5.7.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=18.1.0 <19.0.0",
+        "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+        "typescript": ">=5.4.0 <5.6.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=18.0.0 <18.1.0",
+        "node": "^18.19.1 || ^20.11.1 || ^22.0.0",
+        "typescript": ">=5.4.0 <5.5.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=17.3.0 <18.0.0",
+        "node": "^18.13.0 || ^20.9.0",
+        "typescript": ">=5.2.0 <5.5.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=17.1.0 <17.3.0",
+        "node": "^18.13.0 || ^20.9.0",
+        "typescript": ">=5.2.0 <5.4.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=17.0.0 <17.1.0",
+        "node": "^18.13.0 || ^20.9.0",
+        "typescript": ">=5.2.0 <5.3.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=16.1.0 <17.0.0",
+        "node": "^16.14.0 || ^18.10.0",
+        "typescript": ">=4.9.3 <5.2.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      },
+      {
+        "angular": ">=16.0.0 <16.1.0",
+        "node": "^16.14.0 || ^18.10.0",
+        "typescript": ">=4.9.3 <5.1.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "status": "unsupported"
+      }
+    ]
+  },
+  "angularReleases": {
+    "source": "https://angular.dev/reference/releases",
+    "retrieved": "2026-12-11",
+    "reviewNote": "Support windows for actively supported majors. The page states v2-v20 are no longer supported and publishes no dates for them.",
+    "majors": [
+      {
+        "major": 22,
+        "status": "active",
+        "released": "2026-06-03",
+        "activeEnds": "2027-06",
+        "ltsEnds": "2028-06"
+      },
+      {
+        "major": 21,
+        "status": "lts",
+        "released": "2025-11-19",
+        "activeEnds": "2026-06-03",
+        "ltsEnds": "2027-06"
+      }
+    ],
+    "unsupportedBelowMajor": 21
+  },
+  "nxMatrix": {
+    "source": "https://nx.dev/docs/technologies/angular/guides/angular-nx-version-matrix",
+    "retrieved": "2026-12-11",
+    "reviewNote": "Rows copied as version ranges only. 'latest' upper bounds are recorded as open-ended (no upper bound). Angular minors not listed (e.g. 22.3) are unknown, not inferred.",
+    "rows": [
+      {
+        "angular": "~22.2.0",
+        "nx": ">=24.0.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~22.1.0",
+        "nx": ">=23.2.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~22.0.0",
+        "nx": ">=23.1.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~21.2.0",
+        "nx": ">=22.6.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~21.1.0",
+        "nx": ">=22.4.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~21.0.0",
+        "nx": ">=22.3.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~20.3.0",
+        "nx": ">=21.6.1",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~20.2.0",
+        "nx": ">=21.5.1",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~20.1.0",
+        "nx": ">=21.3.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~20.0.0",
+        "nx": ">=21.2.0",
+        "recommended": "latest"
+      },
+      {
+        "angular": "~19.2.0",
+        "nx": ">=20.5.0 <23.1.0",
+        "recommended": "~23.0.0"
+      },
+      {
+        "angular": "~19.1.0",
+        "nx": ">=20.4.0 <23.1.0",
+        "recommended": "~23.0.0"
+      },
+      {
+        "angular": "~19.0.0",
+        "nx": ">=20.2.0 <23.1.0",
+        "recommended": "~23.0.0"
+      },
+      {
+        "angular": "~18.2.0",
+        "nx": ">=19.6.0 <22.3.0",
+        "recommended": "~22.2.0"
+      },
+      {
+        "angular": "~18.1.0",
+        "nx": ">=19.5.0 <22.3.0",
+        "recommended": "~22.2.0"
+      },
+      {
+        "angular": "~18.0.0",
+        "nx": ">=19.1.0 <22.3.0",
+        "recommended": "~22.2.0"
+      },
+      {
+        "angular": "~17.3.0",
+        "nx": ">=18.2.0 <21.2.0",
+        "recommended": "~21.1.0"
+      },
+      {
+        "angular": "~17.2.0",
+        "nx": ">=18.1.1 <21.2.0",
+        "recommended": "~21.1.0"
+      },
+      {
+        "angular": "~17.1.0",
+        "nx": ">=17.3.0 <21.2.0",
+        "recommended": "~21.1.0"
+      },
+      {
+        "angular": "~17.0.0",
+        "nx": ">=17.1.0 <21.2.0",
+        "recommended": "~21.1.0"
+      },
+      {
+        "angular": "~16.2.0",
+        "nx": ">=16.7.0 <20.2.0",
+        "recommended": "~20.1.0"
+      },
+      {
+        "angular": "~16.1.0",
+        "nx": ">=16.4.0 <20.2.0",
+        "recommended": "~20.1.0"
+      },
+      {
+        "angular": "~16.0.0",
+        "nx": ">=16.1.0 <20.2.0",
+        "recommended": "~20.1.0"
+      },
+      {
+        "angular": "~15.2.0",
+        "nx": ">=15.8.0 <19.1.0",
+        "recommended": "~19.0.0"
+      },
+      {
+        "angular": "~15.1.0",
+        "nx": ">=15.5.0 <19.1.0",
+        "recommended": "~19.0.0"
+      },
+      {
+        "angular": "~15.0.0",
+        "nx": ">=15.2.0 <=15.4.8 || >=15.7.0 <19.1.0",
+        "recommended": "~19.0.0"
+      },
+      {
+        "angular": "~14.2.0",
+        "nx": ">=14.6.0 <=15.1.1 || >=15.7.0 <17.1.0",
+        "recommended": "~17.0.0"
+      },
+      {
+        "angular": "~14.1.0",
+        "nx": ">=14.5.0 <=14.5.10 || >=15.7.0 <17.1.0",
+        "recommended": "~17.0.0"
+      },
+      {
+        "angular": "~14.0.0",
+        "nx": ">=14.2.1 <=14.4.3 || >=15.7.0 <17.1.0",
+        "recommended": "~17.0.0"
+      }
+    ]
+  },
+  "legacyBuilders": {
+    "source": "https://angular.dev/tools/cli/build-system-migration",
+    "retrieved": "2026-12-11",
+    "reviewNote": "Builder identifiers documented on the official build system migration guide. 'since' is the Angular major in which the application builder (replacement) became available (v17). Findings are advisory: legacy builders may still function; ng update removes @nguniversal usages and adds @angular/ssr.",
+    "builders": [
+      {
+        "builder": "@angular-devkit/build-angular:browser",
+        "kind": "legacy",
+        "since": 17,
+        "replacement": "@angular-devkit/build-angular:application (or @angular/build:application)",
+        "severity": "low"
+      },
+      {
+        "builder": "@angular-devkit/build-angular:browser-esbuild",
+        "kind": "transitional",
+        "since": 17,
+        "replacement": "@angular-devkit/build-angular:application (or @angular/build:application)",
+        "severity": "low",
+        "note": "Compatibility builder; near drop-in replacement for browser."
+      },
+      {
+        "builder": "@angular-devkit/build-angular:server",
+        "kind": "legacy",
+        "since": 17,
+        "replacement": "application builder with server/ssr options",
+        "severity": "low"
+      },
+      {
+        "builder": "@angular-devkit/build-angular:prerender",
+        "kind": "legacy",
+        "since": 17,
+        "replacement": "application builder prerender option",
+        "severity": "low"
+      },
+      {
+        "builder": "@angular-devkit/build-angular:app-shell",
+        "kind": "legacy",
+        "since": 17,
+        "replacement": "application builder appShell option",
+        "severity": "low"
+      },
+      {
+        "builder": "@nguniversal/builders:ssr-dev-server",
+        "kind": "removed-package",
+        "since": 17,
+        "replacement": "@angular/ssr with the application builder",
+        "severity": "medium"
+      },
+      {
+        "builder": "@nguniversal/builders:prerender",
+        "kind": "removed-package",
+        "since": 17,
+        "replacement": "@angular/ssr with the application builder",
+        "severity": "medium"
+      }
+    ]
+  },
+  "registry": {
+    "source": "https://registry.npmjs.org/@angular/core ; https://registry.npmjs.org/@angular/compiler-cli",
+    "retrieved": "2026-12-11",
+    "note": "Peer/engine ranges declared in published package metadata for each x.y.0 release. Secondary to angular.dev where they differ.",
+    "latestAngular": "22.3.3",
+    "minors": [
+      {
+        "minor": "16.0",
+        "version": "16.0.0",
+        "node": "^16.14.0 || >=18.10.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.13.0",
+        "typescript": ">=4.9.3 <5.1"
+      },
+      {
+        "minor": "16.1",
+        "version": "16.1.0",
+        "node": "^16.14.0 || >=18.10.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.13.0",
+        "typescript": ">=4.9.3 <5.2"
+      },
+      {
+        "minor": "16.2",
+        "version": "16.2.0",
+        "node": "^16.14.0 || >=18.10.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.13.0",
+        "typescript": ">=4.9.3 <5.2"
+      },
+      {
+        "minor": "17.0",
+        "version": "17.0.0",
+        "node": "^18.13.0 || >=20.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.0",
+        "typescript": ">=5.2 <5.3"
+      },
+      {
+        "minor": "17.1",
+        "version": "17.1.0",
+        "node": "^18.13.0 || >=20.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.0",
+        "typescript": ">=5.2 <5.4"
+      },
+      {
+        "minor": "17.2",
+        "version": "17.2.0",
+        "node": "^18.13.0 || >=20.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.0",
+        "typescript": ">=5.2 <5.4"
+      },
+      {
+        "minor": "17.3",
+        "version": "17.3.0",
+        "node": "^18.13.0 || >=20.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.0",
+        "typescript": ">=5.2 <5.5"
+      },
+      {
+        "minor": "18.0",
+        "version": "18.0.0",
+        "node": "^18.13.0 || >=20.9.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.0",
+        "typescript": ">=5.4 <5.5"
+      },
+      {
+        "minor": "18.1",
+        "version": "18.1.0",
+        "node": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.0",
+        "typescript": ">=5.4 <5.6"
+      },
+      {
+        "minor": "18.2",
+        "version": "18.2.0",
+        "node": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.14.10",
+        "typescript": ">=5.4 <5.6"
+      },
+      {
+        "minor": "19.0",
+        "version": "19.0.0",
+        "node": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.5 <5.7"
+      },
+      {
+        "minor": "19.1",
+        "version": "19.1.0",
+        "node": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.5 <5.8"
+      },
+      {
+        "minor": "19.2",
+        "version": "19.2.0",
+        "node": "^18.19.1 || ^20.11.1 || >=22.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.5 <5.9"
+      },
+      {
+        "minor": "20.0",
+        "version": "20.0.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.8 <5.9"
+      },
+      {
+        "minor": "20.1",
+        "version": "20.1.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.8 <5.9"
+      },
+      {
+        "minor": "20.2",
+        "version": "20.2.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.8 <6.0"
+      },
+      {
+        "minor": "20.3",
+        "version": "20.3.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.8 <6.0"
+      },
+      {
+        "minor": "21.0",
+        "version": "21.0.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0",
+        "typescript": ">=5.9 <6.0"
+      },
+      {
+        "minor": "21.1",
+        "version": "21.1.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0 || ~0.16.0",
+        "typescript": ">=5.9 <6.0"
+      },
+      {
+        "minor": "21.2",
+        "version": "21.2.0",
+        "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0 || ~0.16.0",
+        "typescript": ">=5.9 <6.1"
+      },
+      {
+        "minor": "22.0",
+        "version": "22.0.0",
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0 || ~0.16.0",
+        "typescript": ">=6.0 <6.1"
+      },
+      {
+        "minor": "22.1",
+        "version": "22.1.0",
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0 || ~0.16.0",
+        "typescript": ">=6.0 <6.1"
+      },
+      {
+        "minor": "22.2",
+        "version": "22.2.0",
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0 || ~0.16.0",
+        "typescript": ">=6.0 <6.1"
+      },
+      {
+        "minor": "22.3",
+        "version": "22.3.0",
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zoneJs": "~0.15.0 || ~0.16.0",
+        "typescript": ">=6.0 <6.1"
+      }
+    ]
+  }
+}

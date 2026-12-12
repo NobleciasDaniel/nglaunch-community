@@ -1,0 +1,10 @@
+{
+  "description": "Hand-authored lockfile: legacy-widget nests rxjs 6.6.7 and @angular/core 16.2.12 (unmet zone.js ~0.13 peer).",
+  "mustInclude": [
+    "NGL-D003",
+    "NGL-D001"
+  ],
+  "mustExclude": [
+    "NGL-W004"
+  ]
+}

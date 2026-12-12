@@ -1,0 +1,174 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/dependency-graph.schema.json",
+  "title": "NgLaunch DependencyGraph",
+  "description": "NgLaunch DependencyGraph contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "source": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "warn",
+        "unknown",
+        "not_applicable",
+        "skipped",
+        "partial"
+      ]
+    },
+    "importers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dependencies": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "range": {
+                  "type": "string"
+                },
+                "resolved": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "range"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "path",
+          "dependencies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "name@version"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lockfile locations of this instance"
+          },
+          "dev": {
+            "type": "boolean"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "peerDependencies": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "peerOptional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "paths"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "prod",
+              "dev",
+              "optional",
+              "peer"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "range",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "format",
+    "status",
+    "importers",
+    "nodes",
+    "edges",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,6 @@
+{
+  "description": "npm-workspaces Nx monorepo (Angular 19.2, Nx 20.8, real npm v3 lockfile generated with --legacy-peer-deps). Negated workspace glob excludes libs/legacy. CI uses Node 16, .tool-versions disagrees with engines, admin tsconfig extends a missing file, shop references a missing tsconfig and uses the legacy browser builder.",
+  "mustInclude": ["NGL-G001", "NGL-G003", "NGL-G005", "NGL-G007", "NGL-G008", "NGL-C008", "NGL-D003"],
+  "mustExclude": ["NGL-C001", "NGL-C005", "NGL-C006", "NGL-W001", "NGL-W002", "NGL-W004", "NGL-G004", "NGL-G006", "NGL-G009"],
+  "severity": { "NGL-G001": "high", "NGL-G007": "medium" }
+}

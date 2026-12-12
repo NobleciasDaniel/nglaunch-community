@@ -1,0 +1,17 @@
+{
+  "name": "lockgen",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@angular/core": "17.3.0",
+    "@angular/common": "17.3.0",
+    "rxjs": "~7.8.0",
+    "zone.js": "~0.14.4",
+    "tslib": "^2.3.0",
+    "@angular/router": "17.3.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.3.0"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

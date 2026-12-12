@@ -1,0 +1,12 @@
+{
+  "name": "shop",
+  "projectType": "application",
+  "sourceRoot": "apps/shop/src",
+  "implicitDependencies": ["ui"],
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": { "tsConfig": "apps/shop/tsconfig.app.json", "main": "apps/shop/src/main.ts", "styles": ["apps/shop/src/styles.css"] }
+    }
+  }
+}

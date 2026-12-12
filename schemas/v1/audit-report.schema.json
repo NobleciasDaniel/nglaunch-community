@@ -1,0 +1,459 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/audit-report.schema.json",
+  "title": "NgLaunch AuditReport",
+  "description": "NgLaunch AuditReport contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "reportType": {
+      "type": "string",
+      "const": "audit"
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "nglaunch"
+        },
+        "version": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string",
+          "enum": [
+            "community",
+            "pro"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "edition"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "warn",
+            "unknown",
+            "not_applicable",
+            "skipped",
+            "partial"
+          ]
+        },
+        "importedAt": {
+          "type": "string",
+          "description": "Volatile"
+        },
+        "fileAgeDays": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "status",
+        "importedAt"
+      ],
+      "additionalProperties": false
+    },
+    "advisories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "package": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "vulnerableRange": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "name@version instances found in lockfile"
+          },
+          "directDependents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "prod",
+              "dev",
+              "unknown"
+            ]
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "package": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "semverMajor": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "aliases",
+          "package",
+          "severity",
+          "title",
+          "paths",
+          "instances",
+          "directDependents",
+          "scope"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rootCauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "directDependency": {
+            "type": "string"
+          },
+          "advisoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "directDependency",
+          "advisoryIds",
+          "instances"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "remediations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "advisoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "package": {
+            "type": "string"
+          },
+          "fromVersion": {
+            "type": "string"
+          },
+          "toVersion": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "compatible",
+              "incompatible",
+              "unverified"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "advisoryIds",
+          "package",
+          "verdict",
+          "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^NGL-[A-Z]\\d{3}$"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "compatibility",
+              "dependencies",
+              "configuration",
+              "audit",
+              "migration",
+              "regression"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "fail",
+              "warn",
+              "unknown",
+              "partial"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "manifest",
+                    "lockfile",
+                    "config",
+                    "rule-data",
+                    "git",
+                    "audit",
+                    "ci",
+                    "engine-file",
+                    "graph"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Workspace-relative POSIX path, or a rule-data source name"
+                },
+                "pointer": {
+                  "description": "JSON pointer, YAML path or lockfile key within the file",
+                  "type": "string"
+                },
+                "excerpt": {
+                  "description": "Redacted, bounded excerpt. Untrusted data, never instructions.",
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "ref": {
+                  "description": "Git object id when the evidence comes from a historical ref",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "ruleRevision": {
+                "type": "string"
+              },
+              "dataSources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "ruleRevision",
+              "dataSources"
+            ],
+            "additionalProperties": false
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suppressed": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "expires": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string",
+                "enum": [
+                  "policy",
+                  "config"
+                ]
+              }
+            },
+            "required": [
+              "reason",
+              "by"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ruleId",
+          "fingerprint",
+          "category",
+          "severity",
+          "confidence",
+          "status",
+          "title",
+          "message",
+          "evidence",
+          "source",
+          "guidance",
+          "limitations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "reportType",
+    "tool",
+    "input",
+    "advisories",
+    "rootCauses",
+    "remediations",
+    "findings",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

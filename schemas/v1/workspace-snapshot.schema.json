@@ -1,0 +1,254 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/workspace-snapshot.schema.json",
+  "title": "NgLaunch WorkspaceSnapshot",
+  "description": "NgLaunch WorkspaceSnapshot contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "kind": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "angular-cli",
+          "nx-integrated",
+          "nx-package-based",
+          "npm-workspaces",
+          "pnpm-workspaces",
+          "yarn-workspaces",
+          "plain"
+        ]
+      }
+    },
+    "manifests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "configFiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "packageManager": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "npm",
+            "pnpm",
+            "yarn-classic",
+            "yarn-berry",
+            "unknown"
+          ]
+        },
+        "declared": {
+          "description": "packageManager field value",
+          "type": "string"
+        },
+        "lockfiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lockfileFormat": {
+          "type": "string"
+        },
+        "pnp": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "lockfiles",
+        "pnp"
+      ],
+      "additionalProperties": false
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "application",
+              "library",
+              "unknown"
+            ]
+          },
+          "sourceRoot": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "angular.json",
+              "project.json",
+              "package.json",
+              "nx-graph"
+            ]
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "executor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "root",
+          "type",
+          "origin",
+          "targets",
+          "dependsOn",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "declared",
+              "resolved",
+              "installed",
+              "inferred"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "Workspace-relative path the fact came from"
+          },
+          "importer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "value",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nodeDeclarations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "warn",
+              "unknown",
+              "not_applicable",
+              "skipped",
+              "partial"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "analysis",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "inputFingerprint": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "manifests",
+    "configFiles",
+    "packageManager",
+    "projects",
+    "versions",
+    "nodeDeclarations",
+    "coverage",
+    "inputFingerprint"
+  ],
+  "additionalProperties": false
+}

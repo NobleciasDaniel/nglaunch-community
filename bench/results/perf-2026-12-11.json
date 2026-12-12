@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-11",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v1523",
+    "arch": "x64",
+    "cpus": "4 x Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "memGiB": 15.7,
+    "node": "v22.23.5"
+  },
+  "fixture": {
+    "packages": 1000,
+    "projects": 50,
+    "generator": "bench/perf.mjs seed 42"
+  },
+  "runs": 10,
+  "targets": {
+    "wallMs": 10000,
+    "rssMiB": 512
+  },
+  "scenarios": [
+    {
+      "label": "community doctor (json)",
+      "samples": 10,
+      "wallMs": {
+        "median": 239,
+        "p95": 257,
+        "first": 247
+      },
+      "peakRssMiB": {
+        "median": 91,
+        "max": 93
+      },
+      "findings": 2,
+      "pass": true
+    },
+    {
+      "label": "pro doctor (json)",
+      "samples": 10,
+      "wallMs": {
+        "median": 260,
+        "p95": 290,
+        "first": 253
+      },
+      "peakRssMiB": {
+        "median": 92,
+        "max": 96
+      },
+      "findings": 2,
+      "pass": true
+    },
+    {
+      "label": "pro migrate to 21 (json)",
+      "samples": 10,
+      "wallMs": {
+        "median": 224,
+        "p95": 241,
+        "first": 215
+      },
+      "peakRssMiB": {
+        "median": 92,
+        "max": 93
+      },
+      "findings": 82,
+      "pass": true
+    }
+  ]
+}

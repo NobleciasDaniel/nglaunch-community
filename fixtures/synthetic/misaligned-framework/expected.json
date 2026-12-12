@@ -1,0 +1,17 @@
+{
+  "description": "Exact declared versions without lockfile: framework misaligned across majors, CLI major 16, rxjs 6.4 below range, engines admits unsupported Node, legacy browser builder.",
+  "mustInclude": [
+    "NGL-C001",
+    "NGL-C009",
+    "NGL-C003",
+    "NGL-C004",
+    "NGL-G005",
+    "NGL-W002"
+  ],
+  "mustExclude": [
+    "NGL-C002"
+  ],
+  "severity": {
+    "NGL-C001": "critical"
+  }
+}

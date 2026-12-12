@@ -1,0 +1,11 @@
+{
+  "name": "dups",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@angular/core": "17.3.0",
+    "rxjs": "~7.8.0",
+    "legacy-widget": "1.0.0",
+    "zone.js": "~0.14.4"
+  }
+}

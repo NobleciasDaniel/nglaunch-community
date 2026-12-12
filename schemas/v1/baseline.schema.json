@@ -1,0 +1,118 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/baseline.schema.json",
+  "title": "NgLaunch Baseline",
+  "description": "NgLaunch Baseline contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "reportType": {
+      "type": "string",
+      "const": "baseline"
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "nglaunch"
+        },
+        "version": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string",
+          "enum": [
+            "community",
+            "pro"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "edition"
+      ],
+      "additionalProperties": false
+    },
+    "ruleDataRevision": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "description": "Volatile"
+    },
+    "scanFingerprint": {
+      "type": "string"
+    },
+    "coverage": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "warn",
+        "unknown",
+        "not_applicable",
+        "skipped",
+        "partial"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "ruleId",
+          "severity",
+          "confidence",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "reportType",
+    "tool",
+    "ruleDataRevision",
+    "createdAt",
+    "scanFingerprint",
+    "coverage",
+    "entries"
+  ],
+  "additionalProperties": false
+}

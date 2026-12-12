@@ -1,0 +1,6 @@
+{
+  "name": "admin",
+  "projectType": "application",
+  "sourceRoot": "apps/admin/src",
+  "targets": { "build": { "executor": "@angular/build:application", "options": { "tsConfig": "apps/admin/tsconfig.app.json", "browser": "apps/admin/src/main.ts" } } }
+}

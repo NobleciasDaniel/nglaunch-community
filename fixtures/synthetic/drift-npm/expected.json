@@ -1,0 +1,9 @@
+{
+  "description": "package.json edited after lockfile generation (typescript range changed, router added); packageManager says pnpm; stray yarn.lock.",
+  "mustInclude": [
+    "NGL-W001",
+    "NGL-W003",
+    "NGL-W004"
+  ],
+  "mustExclude": []
+}

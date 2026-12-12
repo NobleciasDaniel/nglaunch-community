@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "contracts": {
+    "WorkspaceSnapshot": "workspace-snapshot.schema.json",
+    "DependencyGraph": "dependency-graph.schema.json",
+    "Finding": "finding.schema.json",
+    "Evidence": "evidence.schema.json",
+    "MigrationPlan": "migration-plan.schema.json",
+    "AuditReport": "audit-report.schema.json",
+    "ImpactReport": "impact-report.schema.json",
+    "ComparisonReport": "comparison-report.schema.json",
+    "Baseline": "baseline.schema.json",
+    "Policy": "policy.schema.json",
+    "ScanResult": "scan-result.schema.json",
+    "ValidationResult": "validation-result.schema.json"
+  }
+}

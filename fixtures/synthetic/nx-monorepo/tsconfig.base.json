@@ -1,0 +1,4 @@
+{
+  // JSONC comments are allowed
+  "compilerOptions": { "strict": true, "target": "ES2022", "paths": { "@acme/ui": ["libs/ui/src/index.ts"] } },
+}

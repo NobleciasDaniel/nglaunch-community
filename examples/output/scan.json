@@ -1,0 +1,930 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportType": "scan",
+  "tool": {
+    "name": "nglaunch",
+    "version": "1.0.0",
+    "edition": "community"
+  },
+  "ruleData": {
+    "revision": "7f026f7c1e4fb7ed",
+    "oldestSourceRetrieved": "2026-12-11",
+    "ageDays": 0,
+    "sources": [
+      {
+        "name": "angular-versions",
+        "url": "https://angular.dev/reference/versions",
+        "retrieved": "2026-12-11"
+      },
+      {
+        "name": "angular-releases",
+        "url": "https://angular.dev/reference/releases",
+        "retrieved": "2026-12-11"
+      },
+      {
+        "name": "nx-angular-matrix",
+        "url": "https://nx.dev/docs/technologies/angular/guides/angular-nx-version-matrix",
+        "retrieved": "2026-12-11"
+      },
+      {
+        "name": "legacy-builders",
+        "url": "https://angular.dev/tools/cli/build-system-migration",
+        "retrieved": "2026-12-11"
+      },
+      {
+        "name": "npm-registry",
+        "url": "https://registry.npmjs.org/@angular/core ; https://registry.npmjs.org/@angular/compiler-cli",
+        "retrieved": "2026-12-11"
+      }
+    ]
+  },
+  "command": "doctor",
+  "scope": {
+    "requested": [
+      "rules:workspace",
+      "rules:compatibility",
+      "rules:dependencies",
+      "rules:configuration"
+    ],
+    "actual": [
+      "rules:workspace",
+      "rules:compatibility",
+      "rules:dependencies",
+      "rules:configuration"
+    ]
+  },
+  "mode": {
+    "offline": true,
+    "network": "none"
+  },
+  "workspace": {
+    "schemaVersion": "1.0.0",
+    "kind": [
+      "nx-integrated",
+      "npm-workspaces"
+    ],
+    "manifests": [
+      "package.json",
+      "libs/ui/package.json"
+    ],
+    "configFiles": [
+      ".github/workflows/ci.yml",
+      "apps/admin/project.json",
+      "apps/admin/tsconfig.app.json",
+      "apps/shop/project.json",
+      "apps/shop/tsconfig.app.json",
+      "libs/ui/project.json",
+      "nx.json",
+      "tsconfig.base.json"
+    ],
+    "packageManager": {
+      "name": "npm",
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "pnp": false,
+      "lockfileFormat": "npm-lockfile-v3"
+    },
+    "projects": [
+      {
+        "name": "admin",
+        "root": "apps/admin",
+        "type": "application",
+        "origin": "project.json",
+        "targets": [
+          {
+            "name": "build",
+            "executor": "@angular/build:application"
+          }
+        ],
+        "dependsOn": [],
+        "tags": [],
+        "sourceRoot": "apps/admin/src"
+      },
+      {
+        "name": "shop",
+        "root": "apps/shop",
+        "type": "application",
+        "origin": "project.json",
+        "targets": [
+          {
+            "name": "build",
+            "executor": "@angular-devkit/build-angular:browser"
+          }
+        ],
+        "dependsOn": [
+          "ui"
+        ],
+        "tags": [],
+        "sourceRoot": "apps/shop/src"
+      },
+      {
+        "name": "ui",
+        "root": "libs/ui",
+        "type": "library",
+        "origin": "project.json",
+        "targets": [],
+        "dependsOn": [],
+        "tags": [],
+        "sourceRoot": "libs/ui/src"
+      }
+    ],
+    "versions": [
+      {
+        "name": "@angular-devkit/build-angular",
+        "kind": "declared",
+        "value": "19.2.15",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular-devkit/build-angular",
+        "kind": "resolved",
+        "value": "19.2.15",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/build",
+        "kind": "declared",
+        "value": "19.2.15",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/build",
+        "kind": "resolved",
+        "value": "19.2.15",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/cli",
+        "kind": "declared",
+        "value": "19.2.15",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/cli",
+        "kind": "resolved",
+        "value": "19.2.15",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/common",
+        "kind": "declared",
+        "value": "19.2.14",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/common",
+        "kind": "resolved",
+        "value": "19.2.14",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/compiler",
+        "kind": "declared",
+        "value": "19.2.14",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/compiler",
+        "kind": "resolved",
+        "value": "19.2.14",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/compiler-cli",
+        "kind": "declared",
+        "value": "19.2.14",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/compiler-cli",
+        "kind": "resolved",
+        "value": "19.2.14",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/core",
+        "kind": "declared",
+        "value": "19.2.14",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/core",
+        "kind": "resolved",
+        "value": "19.2.14",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@angular/core",
+        "kind": "resolved",
+        "value": "19.2.14",
+        "source": "package-lock.json",
+        "importer": "libs/ui"
+      },
+      {
+        "name": "@angular/platform-browser",
+        "kind": "declared",
+        "value": "19.2.14",
+        "source": "package.json"
+      },
+      {
+        "name": "@angular/platform-browser",
+        "kind": "resolved",
+        "value": "19.2.14",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "@nx/angular",
+        "kind": "declared",
+        "value": "20.8.2",
+        "source": "package.json"
+      },
+      {
+        "name": "@nx/angular",
+        "kind": "resolved",
+        "value": "20.8.2",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "nx",
+        "kind": "declared",
+        "value": "20.8.2",
+        "source": "package.json"
+      },
+      {
+        "name": "nx",
+        "kind": "resolved",
+        "value": "20.8.2",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "rxjs",
+        "kind": "declared",
+        "value": "~7.5.0",
+        "source": "libs/ui/package.json"
+      },
+      {
+        "name": "rxjs",
+        "kind": "declared",
+        "value": "7.8.2",
+        "source": "package.json"
+      },
+      {
+        "name": "rxjs",
+        "kind": "resolved",
+        "value": "7.8.1",
+        "source": "package-lock.json"
+      },
+      {
+        "name": "rxjs",
+        "kind": "resolved",
+        "value": "7.8.2",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "rxjs",
+        "kind": "resolved",
+        "value": "7.5.7",
+        "source": "package-lock.json",
+        "importer": "libs/ui"
+      },
+      {
+        "name": "tslib",
+        "kind": "declared",
+        "value": "^2.8.1",
+        "source": "package.json"
+      },
+      {
+        "name": "tslib",
+        "kind": "resolved",
+        "value": "2.8.1",
+        "source": "package-lock.json"
+      },
+      {
+        "name": "tslib",
+        "kind": "resolved",
+        "value": "2.9.1",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "typescript",
+        "kind": "declared",
+        "value": "5.7.3",
+        "source": "package.json"
+      },
+      {
+        "name": "typescript",
+        "kind": "resolved",
+        "value": "5.7.3",
+        "source": "package-lock.json",
+        "importer": "."
+      },
+      {
+        "name": "zone.js",
+        "kind": "declared",
+        "value": "0.15.1",
+        "source": "package.json"
+      },
+      {
+        "name": "zone.js",
+        "kind": "resolved",
+        "value": "0.15.1",
+        "source": "package-lock.json",
+        "importer": "."
+      }
+    ],
+    "nodeDeclarations": [
+      {
+        "source": "package.json#engines.node",
+        "value": ">=22.12.0"
+      },
+      {
+        "source": ".tool-versions",
+        "value": "20.11.1"
+      }
+    ],
+    "coverage": [
+      {
+        "analysis": "angular-config",
+        "status": "not_applicable"
+      },
+      {
+        "analysis": "ci-config",
+        "status": "pass",
+        "detail": "1 file(s)"
+      },
+      {
+        "analysis": "installed-packages",
+        "status": "skipped",
+        "detail": "Not requested (use --installed)"
+      },
+      {
+        "analysis": "lockfile-graph",
+        "status": "pass",
+        "detail": "package-lock.json (npm-lockfile-v3, 1219 packages)"
+      },
+      {
+        "analysis": "manifests",
+        "status": "pass",
+        "detail": "2 manifest(s)"
+      },
+      {
+        "analysis": "nx-config",
+        "status": "pass",
+        "detail": "3 project.json file(s)"
+      },
+      {
+        "analysis": "peer-metadata",
+        "status": "pass"
+      },
+      {
+        "analysis": "tsconfig",
+        "status": "pass",
+        "detail": "3 file(s)"
+      }
+    ],
+    "inputFingerprint": "73a066876e363785"
+  },
+  "coverage": [
+    {
+      "analysis": "angular-config",
+      "status": "not_applicable"
+    },
+    {
+      "analysis": "ci-config",
+      "status": "pass",
+      "detail": "1 file(s)"
+    },
+    {
+      "analysis": "installed-packages",
+      "status": "skipped",
+      "detail": "Not requested (use --installed)"
+    },
+    {
+      "analysis": "lockfile-graph",
+      "status": "pass",
+      "detail": "package-lock.json (npm-lockfile-v3, 1219 packages)"
+    },
+    {
+      "analysis": "manifests",
+      "status": "pass",
+      "detail": "2 manifest(s)"
+    },
+    {
+      "analysis": "nx-config",
+      "status": "pass",
+      "detail": "3 project.json file(s)"
+    },
+    {
+      "analysis": "peer-metadata",
+      "status": "pass"
+    },
+    {
+      "analysis": "tsconfig",
+      "status": "pass",
+      "detail": "3 file(s)"
+    },
+    {
+      "analysis": "rules:workspace",
+      "status": "pass",
+      "detail": "2/7 rules applicable"
+    },
+    {
+      "analysis": "rules:compatibility",
+      "status": "pass",
+      "detail": "10/10 rules applicable"
+    },
+    {
+      "analysis": "rules:dependencies",
+      "status": "pass",
+      "detail": "3/4 rules applicable"
+    },
+    {
+      "analysis": "rules:configuration",
+      "status": "pass",
+      "detail": "9/9 rules applicable"
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "NGL-G001",
+      "fingerprint": "05f912999b44760f",
+      "category": "configuration",
+      "severity": "high",
+      "confidence": "high",
+      "status": "fail",
+      "title": "apps/admin/tsconfig.app.json extends missing ../../tsconfig.missing.json",
+      "message": "\"extends\": \"../../tsconfig.missing.json\" resolves to tsconfig.missing.json, which does not exist.",
+      "evidence": [
+        {
+          "kind": "config",
+          "path": "apps/admin/tsconfig.app.json",
+          "pointer": "/extends",
+          "excerpt": "\"extends\": \"../../tsconfig.missing.json\"",
+          "id": "05f912999b44760f-1"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-G001@1",
+        "dataSources": []
+      },
+      "guidance": "Correct the \"extends\" path or restore the referenced tsconfig file.",
+      "limitations": [],
+      "actual": "tsconfig.missing.json",
+      "path": "apps/admin/tsconfig.app.json"
+    },
+    {
+      "ruleId": "NGL-C004",
+      "fingerprint": "048e8ecebcc8059c",
+      "category": "compatibility",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "warn",
+      "title": "Node.js declaration \">=22.12.0\" (package.json#engines.node) admits versions Angular 19.2.14 does not support",
+      "message": "Angular 19.2.14 supports Node.js ^18.19.1 || ^20.11.1 || ^22.0.0.",
+      "evidence": [
+        {
+          "kind": "engine-file",
+          "path": "package.json",
+          "pointer": "engines.node",
+          "excerpt": ">=22.12.0",
+          "id": "048e8ecebcc8059c-1"
+        },
+        {
+          "kind": "rule-data",
+          "path": "angular-versions",
+          "excerpt": "Angular >=19.2.0 <20.0.0: node ^18.19.1 || ^20.11.1 || ^22.0.0 (source: https://angular.dev/reference/versions, retrieved 2026-12-11)",
+          "id": "048e8ecebcc8059c-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-C004@1",
+        "dataSources": [
+          "angular-versions"
+        ]
+      },
+      "guidance": "Update engines.node, .nvmrc, .node-version, volta or .tool-versions to a Node.js version inside the supported range.",
+      "limitations": [],
+      "actual": ">=22.12.0",
+      "expected": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "path": "package.json"
+    },
+    {
+      "ruleId": "NGL-C008",
+      "fingerprint": "b0796f7599791db0",
+      "category": "compatibility",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "warn",
+      "title": "Angular 19 is no longer supported",
+      "message": "The official release page lists Angular v2 to v20 as no longer supported (retrieved 2026-12-11).",
+      "evidence": [
+        {
+          "kind": "lockfile",
+          "path": "package-lock.json",
+          "pointer": "@angular/core",
+          "excerpt": "@angular/core@19.2.14 (resolved)",
+          "id": "b0796f7599791db0-1"
+        },
+        {
+          "kind": "rule-data",
+          "path": "angular-releases",
+          "excerpt": "supported majors: 22, 21 (source: https://angular.dev/reference/releases, retrieved 2026-12-11)",
+          "id": "b0796f7599791db0-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-C008@1",
+        "dataSources": [
+          "angular-releases"
+        ]
+      },
+      "guidance": "Plan an upgrade to an actively supported major (see `nglaunch-pro migrate`).",
+      "limitations": [],
+      "actual": "19.2.14",
+      "expected": ">=21",
+      "package": "@angular/core"
+    },
+    {
+      "ruleId": "NGL-D001",
+      "fingerprint": "e4e95fcdf7c814cc",
+      "category": "dependencies",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "yaml@1.10.3 does not satisfy 1 peer requirement(s)",
+      "message": "Required by: vite@6.2.7 (needs ^2.4.2).",
+      "evidence": [
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "yaml@1.10.3",
+          "excerpt": "(.) > @nx/angular@20.8.2 > @nx/js@20.8.2 > babel-plugin-macros@3.1.0 > cosmiconfig@7.1.0 > yaml@1.10.3",
+          "id": "e4e95fcdf7c814cc-1"
+        },
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "vite@6.2.7",
+          "excerpt": "(.) > @angular/build@19.2.15 > vite@6.2.7",
+          "id": "e4e95fcdf7c814cc-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-D001@1",
+        "dataSources": []
+      },
+      "guidance": "Upgrade or downgrade the peer (or the package requiring it) so the resolved peer version satisfies the declared range. Avoid --force/--legacy-peer-deps.",
+      "limitations": [],
+      "actual": "yaml@1.10.3",
+      "expected": "^2.4.2",
+      "package": "yaml"
+    },
+    {
+      "ruleId": "NGL-D002",
+      "fingerprint": "3e253f9cca784da8",
+      "category": "dependencies",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "Peer dependency react-dom is not installed",
+      "message": "Required (non-optional) by: @module-federation/data-prefetch@0.9.1 (>=16.9.0).",
+      "evidence": [
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "@module-federation/data-prefetch@0.9.1",
+          "excerpt": "(.) > @nx/angular@20.8.2 > @nx/module-federation@20.8.2 > @module-federation/enhanced@0.9.1 > @module-federation/data-prefetch@0.9.1",
+          "id": "3e253f9cca784da8-1"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-D002@1",
+        "dataSources": []
+      },
+      "guidance": "Add the missing peer as a dependency of the project at a version satisfying the declared range.",
+      "limitations": [],
+      "actual": "absent",
+      "expected": ">=16.9.0",
+      "package": "react-dom"
+    },
+    {
+      "ruleId": "NGL-D002",
+      "fingerprint": "cea6f12791c57938",
+      "category": "dependencies",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "Peer dependency react is not installed",
+      "message": "Required (non-optional) by: @module-federation/data-prefetch@0.9.1 (>=16.9.0).",
+      "evidence": [
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "@module-federation/data-prefetch@0.9.1",
+          "excerpt": "(.) > @nx/angular@20.8.2 > @nx/module-federation@20.8.2 > @module-federation/enhanced@0.9.1 > @module-federation/data-prefetch@0.9.1",
+          "id": "cea6f12791c57938-1"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-D002@1",
+        "dataSources": []
+      },
+      "guidance": "Add the missing peer as a dependency of the project at a version satisfying the declared range.",
+      "limitations": [],
+      "actual": "absent",
+      "expected": ">=16.9.0",
+      "package": "react"
+    },
+    {
+      "ruleId": "NGL-D002",
+      "fingerprint": "d2978e79971873a2",
+      "category": "dependencies",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "Peer dependency eslint is not installed",
+      "message": "Required (non-optional) by: @eslint-community/eslint-utils@4.10.1 (^6.0.0 || ^7.0.0 || >=8.0.0); @nx/eslint@20.8.2 (^8.0.0 || ^9.0.0); @typescript-eslint/type-utils@8.75.0 (^8.57.0 || ^9.0.0 || ^10.0.0); @typescript-eslint/utils@8.75.0 (^8.57.0 || ^9.0.0 || ^10.0.0).",
+      "evidence": [
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "@eslint-community/eslint-utils@4.10.1",
+          "excerpt": "(.) > @nx/angular@20.8.2 > @typescript-eslint/type-utils@8.75.0 > @typescript-eslint/utils@8.75.0 > @eslint-community/eslint-utils@4.10.1",
+          "id": "d2978e79971873a2-1"
+        },
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "@nx/eslint@20.8.2",
+          "excerpt": "(.) > @nx/angular@20.8.2 > @nx/eslint@20.8.2",
+          "id": "d2978e79971873a2-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-D002@1",
+        "dataSources": []
+      },
+      "guidance": "Add the missing peer as a dependency of the project at a version satisfying the declared range.",
+      "limitations": [],
+      "actual": "absent",
+      "expected": "^6.0.0 || ^7.0.0 || >=8.0.0 AND ^8.0.0 || ^9.0.0 AND ^8.57.0 || ^9.0.0 || ^10.0.0",
+      "package": "eslint"
+    },
+    {
+      "ruleId": "NGL-D002",
+      "fingerprint": "e5fc73890d851d96",
+      "category": "dependencies",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "Peer dependency react-refresh is not installed",
+      "message": "Required (non-optional) by: @rspack/plugin-react-refresh@1.6.2 (>=0.10.0 <1.0.0).",
+      "evidence": [
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "@rspack/plugin-react-refresh@1.6.2",
+          "excerpt": "(.) > @nx/angular@20.8.2 > @nx/rspack@20.8.2 > @rspack/plugin-react-refresh@1.6.2",
+          "id": "e5fc73890d851d96-1"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-D002@1",
+        "dataSources": []
+      },
+      "guidance": "Add the missing peer as a dependency of the project at a version satisfying the declared range.",
+      "limitations": [],
+      "actual": "absent",
+      "expected": ">=0.10.0 <1.0.0",
+      "package": "react-refresh"
+    },
+    {
+      "ruleId": "NGL-D003",
+      "fingerprint": "da383e108d321294",
+      "category": "dependencies",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "3 versions of rxjs are installed",
+      "message": "Versions: 7.5.7, 7.8.1, 7.8.2. Only one instance should be present in an Angular application.",
+      "evidence": [
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "rxjs@7.5.7",
+          "excerpt": "(libs/ui) > rxjs@7.5.7",
+          "id": "da383e108d321294-1"
+        },
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "rxjs@7.8.1",
+          "excerpt": "(.) > @angular-devkit/build-angular@19.2.15 > rxjs@7.8.1",
+          "id": "da383e108d321294-2"
+        },
+        {
+          "kind": "graph",
+          "path": "package-lock.json",
+          "pointer": "rxjs@7.8.2",
+          "excerpt": "(.) > rxjs@7.8.2",
+          "id": "da383e108d321294-3"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-D003@1",
+        "dataSources": []
+      },
+      "guidance": "Find which dependency pulls the extra version (see paths) and align it; use overrides/resolutions only as a documented last resort.",
+      "limitations": [],
+      "actual": "7.5.7, 7.8.1, 7.8.2",
+      "expected": "one version",
+      "package": "rxjs"
+    },
+    {
+      "ruleId": "NGL-G003",
+      "fingerprint": "477be1beb841552a",
+      "category": "configuration",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "apps/shop/tsconfig.app.json references missing project ./tsconfig.spec.json",
+      "message": "Reference ./tsconfig.spec.json resolves to apps/shop/tsconfig.spec.json, which does not exist.",
+      "evidence": [
+        {
+          "kind": "config",
+          "path": "apps/shop/tsconfig.app.json",
+          "pointer": "/references/0/path",
+          "excerpt": "{ \"path\": \"./tsconfig.spec.json\" }",
+          "id": "477be1beb841552a-1"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-G003@1",
+        "dataSources": []
+      },
+      "guidance": "Remove the stale reference or restore the referenced project.",
+      "limitations": [],
+      "path": "apps/shop/tsconfig.app.json"
+    },
+    {
+      "ruleId": "NGL-G007",
+      "fingerprint": "22c42eb8154227f6",
+      "category": "configuration",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "fail",
+      "title": "CI uses Node.js 16, unsupported by Angular 19.2.14",
+      "message": ".github/workflows/ci.yml sets node-version 16; Angular 19.2.14 supports ^18.19.1 || ^20.11.1 || ^22.0.0.",
+      "evidence": [
+        {
+          "kind": "ci",
+          "path": ".github/workflows/ci.yml",
+          "pointer": "/jobs/test/steps/0/with/node-version",
+          "excerpt": "node-version: 16",
+          "id": "22c42eb8154227f6-1"
+        },
+        {
+          "kind": "rule-data",
+          "path": "angular-versions",
+          "excerpt": "node ^18.19.1 || ^20.11.1 || ^22.0.0 (source: https://angular.dev/reference/versions, retrieved 2026-12-11)",
+          "id": "22c42eb8154227f6-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-G007@1",
+        "dataSources": [
+          "angular-versions"
+        ]
+      },
+      "guidance": "Use node-version-file in setup-node, or align the CI node-version with your declaration and the Angular-supported range.",
+      "limitations": [],
+      "actual": "16",
+      "expected": "^18.19.1 || ^20.11.1 || ^22.0.0",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "ruleId": "NGL-G005",
+      "fingerprint": "34af44df49d92d42",
+      "category": "configuration",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "warn",
+      "title": "Project shop target \"build\" uses legacy builder @angular-devkit/build-angular:browser",
+      "message": "Recommended replacement: @angular-devkit/build-angular:application (or @angular/build:application).",
+      "evidence": [
+        {
+          "kind": "config",
+          "path": "apps/shop/project.json",
+          "pointer": "/targets/build/executor",
+          "excerpt": "@angular-devkit/build-angular:browser",
+          "id": "34af44df49d92d42-1"
+        },
+        {
+          "kind": "rule-data",
+          "path": "legacy-builders",
+          "excerpt": "@angular-devkit/build-angular:browser: legacy (source: https://angular.dev/tools/cli/build-system-migration, retrieved 2026-12-11)",
+          "id": "34af44df49d92d42-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-G005@1",
+        "dataSources": [
+          "legacy-builders"
+        ]
+      },
+      "guidance": "Follow the official build-system migration guide (ng update offers an automated migration).",
+      "limitations": [],
+      "actual": "@angular-devkit/build-angular:browser",
+      "expected": "@angular-devkit/build-angular:application (or @angular/build:application)",
+      "project": "shop",
+      "path": "apps/shop/project.json"
+    },
+    {
+      "ruleId": "NGL-G008",
+      "fingerprint": "1a4cd1cb8a09ab2a",
+      "category": "configuration",
+      "severity": "low",
+      "confidence": "high",
+      "status": "warn",
+      "title": "Node.js package.json#engines.node (>=22.12.0) and .tool-versions (20.11.1) disagree",
+      "message": "Developers and tools may run different Node.js versions.",
+      "evidence": [
+        {
+          "kind": "engine-file",
+          "path": "package.json",
+          "excerpt": ">=22.12.0",
+          "id": "1a4cd1cb8a09ab2a-1"
+        },
+        {
+          "kind": "engine-file",
+          "path": ".tool-versions",
+          "excerpt": "20.11.1",
+          "id": "1a4cd1cb8a09ab2a-2"
+        }
+      ],
+      "source": {
+        "ruleRevision": "NGL-G008@1",
+        "dataSources": []
+      },
+      "guidance": "Pick one source of truth (for example .nvmrc) and align the others with it.",
+      "limitations": [],
+      "actual": ">=22.12.0 vs 20.11.1",
+      "path": "package.json"
+    }
+  ],
+  "errors": [],
+  "skipped": [
+    {
+      "analysis": "NGL-D004",
+      "reason": "no overrides"
+    },
+    {
+      "analysis": "NGL-W001",
+      "reason": "fewer than two lockfiles"
+    },
+    {
+      "analysis": "NGL-W002",
+      "reason": "lockfile present or no dependencies"
+    },
+    {
+      "analysis": "NGL-W003",
+      "reason": "no packageManager field or lockfile"
+    },
+    {
+      "analysis": "NGL-W006",
+      "reason": "no read or parse errors"
+    },
+    {
+      "analysis": "NGL-W007",
+      "reason": "all lockfiles supported"
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "bySeverity": {
+      "critical": 0,
+      "high": 1,
+      "medium": 10,
+      "low": 2,
+      "info": 0
+    },
+    "suppressed": 0,
+    "status": "fail"
+  },
+  "durationMs": 0,
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "scanFingerprint": "9a7006d1222f381c"
+}
