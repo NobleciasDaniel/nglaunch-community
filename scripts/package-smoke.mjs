@@ -21,10 +21,11 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
-import { exercise, setup } from './installed-checks.mjs';
+import { exercise, protocolCheck, setup } from './installed-checks.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const RELEASE = join(ROOT, 'release');
+const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 mkdirSync(RELEASE, { recursive: true });
 const log = (m) => console.log(`[smoke] ${m}`);
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -47,7 +48,7 @@ function hashTree(dir) {
 const ALLOWED = [
   /^package\/package\.json$/,
   /^package\/bin\/nglaunch(-pro)?\.mjs$/,
-  /^package\/schemas\//,
+  /^package\/schemas\/v1\/(?:[a-z-]+\.schema|index)\.json$/,
   /^package\/README\.md$/,
   /^package\/THIRD_PARTY_NOTICES\.md$/,
   /^package\/LICENSE(-PRO\.md)?$/,
@@ -55,9 +56,18 @@ const ALLOWED = [
 const results = {};
 const EDITIONS = ['community'].filter((e) => existsSync(join(ROOT, 'dist', e, 'package.json')));
 for (const edition of EDITIONS) {
+  const dist = join(ROOT, 'dist', edition);
+  const manifest = JSON.parse(readFileSync(join(dist, 'package.json'), 'utf8'));
+  for (const k of ['exports', 'main', 'dependencies', 'optionalDependencies', 'scripts', 'peerDependencies'])
+    assert.equal(manifest[k], undefined);
+  assert.equal(manifest.version, version);
+  assert.equal(manifest.name, edition === 'community' ? '@nglaunch/cli' : '@nglaunch/pro');
+  const command = edition === 'community' ? 'nglaunch' : 'nglaunch-pro';
+  assert.deepEqual(manifest.bin, { [command]: `bin/${command}.mjs` });
+  assert.equal(manifest.private === true, edition !== 'community');
   const out = execFileSync(
     npm,
-    ['pack', join(ROOT, 'dist', edition), '--pack-destination', RELEASE, '--json'],
+    ['pack', '--ignore-scripts', join(ROOT, 'dist', edition), '--pack-destination', RELEASE, '--json'],
     {
       encoding: 'utf8',
       shell,
@@ -65,12 +75,22 @@ for (const edition of EDITIONS) {
   );
   const info = JSON.parse(out)[0];
   const dry = JSON.parse(
-    execFileSync(npm, ['pack', join(ROOT, 'dist', edition), '--dry-run', '--json'], {
+    execFileSync(npm, ['pack', '--ignore-scripts', join(ROOT, 'dist', edition), '--dry-run', '--json'], {
       encoding: 'utf8',
       shell,
     }),
   )[0];
   assert.deepEqual(dry.files, info.files);
+  const expected = [
+    'README.md',
+    'package.json',
+    'THIRD_PARTY_NOTICES.md',
+    ...manifest.files.filter((f) => f.startsWith('LICENSE')),
+    manifest.bin[command],
+    ...readdirSync(join(ROOT, 'schemas/v1')).map((f) => 'schemas/v1/' + f),
+  ];
+  assert.equal(expected.filter((f) => f.startsWith('LICENSE')).length, 1);
+  assert.deepEqual(info.files.map((f) => f.path).sort(), expected.sort());
   assert.equal(dry.integrity, info.integrity);
   assert.ok(info.files.some((f) => f.path === 'LICENSE'));
   assert.ok(info.files.some((f) => f.path === 'THIRD_PARTY_NOTICES.md'));
@@ -119,6 +139,25 @@ try {
       ],
       { env, stdio: 'pipe', shell },
     );
+    const installed = join(
+      prefix,
+      process.platform === 'win32' ? '' : 'lib',
+      'node_modules',
+      '@nglaunch',
+      edition === 'community' ? 'cli' : 'pro',
+    );
+    const notices = readFileSync(join(installed, 'THIRD_PARTY_NOTICES.md'), 'utf8');
+    assert.ok(notices.includes('Yarn Contributors.') && !notices.includes('No license file'));
+    if (edition !== 'community')
+      assert.ok(notices.includes('Isaac Z. Schlueter') && notices.includes('NgLaunch contributors'));
+    for (const f of [...readdirSync(installed, { recursive: true, withFileTypes: true })]) {
+      assert.ok(!f.isSymbolicLink());
+      if (f.isFile()) {
+        const file = join(f.parentPath, f.name);
+        const name = relative(installed, file);
+        assert.deepEqual(readFileSync(file), readFileSync(join(ROOT, 'dist', edition, name)));
+      }
+    }
     const exe = process.platform === 'win32' ? join(prefix, `${bin}.cmd`) : join(prefix, 'bin', bin);
     const run = (args) =>
       spawnSync(exe, args, {
@@ -128,7 +167,7 @@ try {
         shell: process.platform === 'win32',
       });
     const v = run(['--version']);
-    if (v.status !== 0 || !v.stdout.includes('1.0.0'))
+    if (v.status !== 0 || v.stdout.trim() !== `${bin} ${version} (${edition})`)
       throw new Error(`${bin} --version failed: ${v.stderr}`);
     const scan = run(['doctor', '-w', fixture, '--format', 'json']);
     if (scan.status !== 0) throw new Error(`${bin} doctor failed (${scan.status}): ${scan.stderr}`);
@@ -161,6 +200,7 @@ try {
     });
     const client = new Client({ name: 'nglaunch-smoke', version: '0.0.0' });
     const during = hashTree(fixture);
+    await protocolCheck(installedMjs, fixture, guarded, edition === 'community' ? 5 : 12);
     await client.connect(transport);
     const { tools } = await client.listTools();
     try {

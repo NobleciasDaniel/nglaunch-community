@@ -6,7 +6,8 @@ import {
   FsFileSource,
   isNgLaunchError,
   NgLaunchError,
-  redact,
+  publicText,
+  reportJson,
   type ScanResult,
   SEVERITY_ORDER,
   type Severity,
@@ -244,7 +245,8 @@ export function createHelpers(opts: McpOptions): ToolHelpers {
     },
     ok(data) {
       let d = data;
-      let text = JSON.stringify(d);
+      const encode = (v: unknown) => reportJson(v, undefined, { workspaceRoot: opts.root });
+      let text = encode(d);
       // When trimming a page, resume after the last finding actually returned.
       const offset = d.page && typeof d.page === 'object' ? offsets.get(d.page) : undefined;
       if (offset !== undefined && Array.isArray(d.findings) && typeof d.scanFingerprint === 'string') {
@@ -262,7 +264,7 @@ export function createHelpers(opts: McpOptions): ToolHelpers {
               nextCursor: enc(d.scanFingerprint as string, offset + findings.length),
             },
           };
-          text = JSON.stringify(d);
+          text = encode(d);
         }
       }
       if (Buffer.byteLength(text) > opts.maxResponseBytes) {
@@ -271,12 +273,19 @@ export function createHelpers(opts: McpOptions): ToolHelpers {
           `Response exceeds ${opts.maxResponseBytes} bytes; narrow the request with filters or pageSize`,
         );
       }
-      return { content: [{ type: 'text' as const, text }], structuredContent: d };
+      return {
+        content: [{ type: 'text' as const, text }],
+        structuredContent: JSON.parse(text) as typeof data,
+      };
     },
     fail(e) {
       const code = isNgLaunchError(e) ? e.code : 'E_INTERNAL';
-      const message = redact(e instanceof Error ? e.message : String(e), { workspaceRoot: opts.root });
-      const hint = isNgLaunchError(e) && e.hint ? ` Hint: ${e.hint}` : '';
+      const message = isNgLaunchError(e)
+        ? publicText(e.message, { workspaceRoot: opts.root })
+            .replace(/[\r\n]/g, ' ')
+            .slice(0, 512)
+        : 'Unable to process tool request';
+      const hint = isNgLaunchError(e) && e.hint ? ` Hint: ${publicText(e.hint).slice(0, 256)}` : '';
       opts.log(`tool error ${code}: ${message}`);
       return {
         content: [{ type: 'text' as const, text: `${code}: ${message}${hint}` }],
@@ -435,7 +444,7 @@ export function createServerFactory(o: StartOptions): () => McpServer {
 export async function startStdioServer(o: StartOptions): Promise<void> {
   const { serveStdio } = await import('@modelcontextprotocol/server/stdio');
   const handle = serveStdio(createServerFactory(o), {
-    onerror: (e) => o.log(`transport error: ${redact(e.message)}`),
+    onerror: () => o.log(`Transport error. Check MCP framing and protocol version.`),
   });
   o.log(`NgLaunch ${o.edition} MCP server ${TOOL_VERSION} ready (stdio, read-only, offline)`);
   const shutdown = () => {

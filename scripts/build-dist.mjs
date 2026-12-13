@@ -5,6 +5,7 @@
  * Every runtime dependency is bundled so tarballs install offline with zero dependencies and never
  * need a private registry. Builds are reproducible from the lockfile (no timestamps, no absolute paths).
  */
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -40,6 +41,17 @@ function thirdPartyNotices(metafile, productName) {
       if (/^(licen[cs]e|copying|notice)(\.|$)/i.test(f))
         text += `${readFileSync(join(ROOT, dir, f), 'utf8').trim()}\n\n`;
     }
+    if (!text.trim()) {
+      // Pinned upstream copies for packages that omit their license text from npm.
+      const id = `${pj.name.replace(/^@/, '').replace('/', '-')}-${pj.version}`;
+      const expected = {
+        'yarnpkg-parsers-3.1.0': '238d933f5c226cc197bd1dae2ad0c468e157b4cba8ed844f81549ba6db777dc4',
+      }[id];
+      if (!expected) throw new Error('Missing bundled license: ' + id);
+      text = readFileSync(join(ROOT, 'licenses', id + '.txt'), 'utf8');
+      if (createHash('sha256').update(text).digest('hex') !== expected)
+        throw new Error('Changed bundled license: ' + id);
+    }
     pkgs.set(dir, {
       name: pj.name,
       version: pj.version,
@@ -60,8 +72,13 @@ function thirdPartyNotices(metafile, productName) {
     );
   let md = `# Third-party notices for ${productName}\n\nThis distribution bundles the following open-source packages. Their licenses are reproduced below.\n\n| Package | Version | License |\n| --- | --- | --- |\n`;
   for (const p of list) md += `| ${p.name} | ${p.version} | ${p.license} |\n`;
-  for (const p of list)
-    md += `\n## ${p.name}@${p.version} (${p.license})\n\n${p.text ? `\`\`\`text\n${p.text}\n\`\`\`` : '_No license file shipped by the package; license declared in its package.json._'}\n`;
+  for (const p of list) md += `\n## ${p.name}@${p.version} (${p.license})\n\n\`\`\`text\n${p.text}\n\`\`\`\n`;
+  if (productName !== '@nglaunch/cli') {
+    md +=
+      '\n## Shared NgLaunch Community components\n\n' +
+      readFileSync(join(ROOT, 'LICENSE'), 'utf8').split('\n---\n')[0].trim() +
+      '\n';
+  }
   return md;
 }
 
@@ -86,7 +103,7 @@ for (const [edition, cfg] of Object.entries(EDITIONS)) {
     minify: true,
     keepNames: true,
     sourcemap: false,
-    legalComments: 'none',
+    legalComments: 'inline',
     metafile: true,
     absWorkingDir: ROOT,
     banner: {

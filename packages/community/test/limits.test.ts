@@ -48,3 +48,14 @@ it('distinguishes cancellation from timeout and stays usable', async () => {
   });
   expect(await h.guard(signal, async () => true)).toBe(true);
 });
+
+it('cleans both MCP channels and excludes raw internal errors from diagnostics', () => {
+  const h = helpers(),
+    token = ['ghp', 'T'.repeat(36)].join('_');
+  const log: string[] = [];
+  h.opts.log = (s) => log.push(s);
+  const r = h.ok({ message: token + '\u001b[31m\u202e', nested: { [token]: 'Bearer ' + token } });
+  expect(JSON.parse(r.content[0]!.text)).toEqual(r.structuredContent);
+  expect(JSON.stringify(r)).not.toContain(token);
+  expect(JSON.stringify(h.fail(new Error(token))) + log.join('')).not.toContain(token);
+});

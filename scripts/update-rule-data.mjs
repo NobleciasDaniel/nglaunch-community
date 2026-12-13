@@ -17,6 +17,7 @@ const outFile = join(root, 'packages/rule-data/data/rule-data.json');
 const args = new Set(process.argv.slice(2));
 const online = args.has('--online');
 const check = args.has('--check');
+if (online && check) throw new Error('Offline checks cannot refresh data');
 const STALE_DAYS = Number(process.env.NGLAUNCH_RULE_DATA_STALE_DAYS ?? 120);
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -43,7 +44,16 @@ try {
 }
 
 async function fetchJson(url) {
+  if (
+    ![
+      'https://registry.npmjs.org/@angular/core',
+      'https://registry.npmjs.org/@angular/compiler-cli',
+    ].includes(url)
+  )
+    throw new Error('Unapproved registry endpoint');
   const res = await fetch(url, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
     headers: { accept: 'application/vnd.npm.install-v1+json; q=1.0, application/json' },
   });
   if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);

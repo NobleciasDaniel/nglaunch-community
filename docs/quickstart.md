@@ -9,6 +9,8 @@ npm install --global @nglaunch/cli
 nglaunch --version
 ```
 
+If you use 1.0.0, keep the [supplemental Yarn notice](../NOTICE-1.0.0.md) with your copy.
+
 ### Optional offline installation from source
 
 To create a portable package, clone the [Community repository](https://github.com/NobleciasDaniel/nglaunch-community) and run these commands in the checkout with npm 10.
@@ -17,7 +19,7 @@ To create a portable package, clone the [Community repository](https://github.co
 npm ci --ignore-scripts
 npm run build
 npm run smoke
-npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.0.tgz
+npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.1.tgz
 nglaunch --version
 ```
 

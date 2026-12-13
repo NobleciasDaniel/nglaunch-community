@@ -1,10 +1,20 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FsFileSource, resolveWorkspaceRoot } from '@nglaunch/core';
 import { runCliProcess, startMcp } from '@nglaunch/test-harness';
 import { afterAll, expect, it } from 'vitest';
-import { readInputFile } from '../src/io.js';
+import { readInputFile, writeOutputFile } from '../src/io.js';
 
 const root = mkdtempSync(join(tmpdir(), 'nglaunch-private-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -41,4 +51,55 @@ it('discloses no denied content through CLI, stderr or MCP', async () => {
   } finally {
     await s.close();
   }
+});
+
+it('refuses traversal, network and linked parent outputs while permitting explicit reports', async () => {
+  const out = join(root, 'reports');
+  mkdirSync(out);
+  symlinkSync(out, join(root, 'redirect'), process.platform === 'win32' ? 'junction' : 'dir');
+  for (const name of [
+    'redirect/scan.json',
+    '../scan.json',
+    '.env.backup',
+    '.Git/config',
+    'NODE_MODULES/package.json',
+    '//host/test',
+    'C:relative',
+    'report.json:stream',
+    'NUL',
+    'report.',
+  ]) {
+    await expect(writeOutputFile(root, name, 'blocked')).rejects.toThrow();
+  }
+  expect(existsSync(join(out, 'scan.json'))).toBe(false);
+  const file = join(out, 'scan.json');
+  await writeOutputFile(root, file, 'one');
+  await writeOutputFile(root, file, 'two');
+  expect(readFileSync(file, 'utf8')).toBe('two');
+  if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600);
+});
+it('checks aliases, hard links, malformed paths and sensitive roots', async () => {
+  const src = new FsFileSource(await resolveWorkspaceRoot(root));
+  linkSync(join(root, '.env.audit'), join(root, 'linked.json'));
+  await expect(resolveWorkspaceRoot(join(root, 'alias'))).rejects.toThrow();
+  for (const name of [
+    'linked.json',
+    '.envrc',
+    'tokens.json',
+    '.GIT/config',
+    'application_default_credentials.json',
+    'credentials.json',
+    'secret\\device.key',
+    'dir/x\ny.json',
+  ]) {
+    await expect(src.readText(name)).rejects.toThrow();
+    await expect(readInputFile(root, name)).rejects.toThrow();
+  }
+  expect(src.accessed.size).toBe(0);
+});
+it('scrubs synthetic tokens in CLI validation errors', () => {
+  const canary = ['npm', 'B'.repeat(36)].join('_');
+  const r = runCliProcess('community', ['doctor', '--format', canary]);
+  expect(r.code).toBe(2);
+  expect(r.stderr + r.stdout).not.toContain(canary);
 });

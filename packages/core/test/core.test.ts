@@ -170,6 +170,13 @@ describe('path safety', () => {
       expect(() => normalizeRelative(bad), JSON.stringify(bad.slice(0, 20))).toThrow(NgLaunchError);
     }
   });
+  it('distinguishes canonical siblings and differently cased directories', async () => {
+    const { isWithin } = await import('../src/index.js');
+    const root = join(tmp, 'Canonical');
+    expect(isWithin(root, join(root, 'nested'))).toBe(true);
+    expect(isWithin(root, join(tmp, 'canonical', 'file'))).toBe(false);
+    expect(isWithin(root, join(tmp, 'CanonicalOther', 'file'))).toBe(false);
+  });
   it('denies credential and environment files', () => {
     for (const p of [
       '.env',

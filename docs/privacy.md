@@ -1,13 +1,11 @@
 # Privacy and offline behavior
 
-**Short version:** NgLaunch runs entirely on your machine, reads only workspace metadata, sends
-nothing anywhere and stores nothing except files you explicitly ask it to write.
+NgLaunch analyzes files locally. The CLI and MCP server have no telemetry, remote model connection, automatic vulnerability lookups, license checks or crash uploads. Package installation, repository hosting and third-party clients have their own network behavior.
 
-- **No network.** v1.0 has no online mode. `--online` exits with code 2. There is no update check, telemetry, crash reporting or license check.
-- **No code execution.** NgLaunch never runs package scripts, never evaluates `*.js`/`*.ts` configs or `.pnp.cjs`, never runs `npm`, `ng`, `nx` or audits. The only external program it runs is `git` (Pro `compare`/`impact` only), with hardened read-only options: hooks, pagers, external diff, fsmonitor, credential helpers and protocols disabled.
-- **Minimal reads.** Only manifests, lockfiles, workspace/Nx/Angular config, tsconfig, Node version files and CI files. Credentials and environment files are on a hard deny list (see capability matrix).
-- **No writes.** Nothing in the analyzed repository is modified (verified by tests that hash the workspace before and after). Output is written only to the explicit `--output` path, atomically, never through a symlink and never inside `.git` or `node_modules`.
-- **Redaction.** Evidence excerpts redact URL credentials, token-like strings (GitHub, npm, AWS, JWT, generic secrets) and absolute paths. Reports use workspace-relative paths.
-- **MCP.** The server is bound to one workspace root chosen at launch; tool arguments cannot widen it. Responses mark repository strings as untrusted. The client you choose can forward tool results to an external model or retain chat history. Check its settings before using private projects.
-
-If you find behavior that contradicts this page, please report it as a security issue (SECURITY.md).
+- **Scope.** Choose one local workspace root. Diagnostics use manifests, lockfiles, project, CI and tool configuration. Explicit CLI evidence, policy, baseline, report and graph inputs may be outside that root. Authorize only files you may share. MCP file arguments stay under the launch root. Credentials and environment files have additional path checks.
+- **Execution.** Analysis parses data and does not invoke project scripts or load executable configs. Pro comparisons use a locally installed Git and local objects. Use a trusted Git executable and checkout metadata. For untrusted projects, use an isolated, stable copy without secrets. Concurrent hostile filesystem changes are outside the tested boundary.
+- **Network.** Product `--online` is unsupported. The separate maintainer rule updater can explicitly request Angular package metadata. Imported audit evidence is only as current as the supplied file.
+- **Outputs.** Results go to stdout, diagnostics to stderr. Explicit `--output` and Pro `--sarif-output` can replace a regular file, including outside the workspace. Choose a direct local path without parent traversal or linked directories. Keep reports private. Review identifiers, paths, excerpts and potentially sensitive metadata before sharing. Pattern redaction can miss secrets.
+- **MCP.** Untrusted repository text is data. The server keeps a bounded in-memory scan cache for the process lifetime. A client may forward results to a third-party AI provider or retain chats. Review those settings first. Restrict tool approvals and do not execute suggested commands without review.
+- **Cleanup.** Stop the server to clear process memory. Remove saved files, CI artifacts, terminal history and backups under your control according to policy. Uninstalling the CLI does not delete reports or third-party records.
+- **Website and support.** Firebase Hosting processes request data including IP addresses. The site has no application analytics or cookies. Public issues and optional Ko-fi payments can disclose personal information. Never include credentials or private source in a report. Use the private GitHub vulnerability channel described in SECURITY.md for security reports.

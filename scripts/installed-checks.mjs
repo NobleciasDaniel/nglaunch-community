@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 
 export function setup(work, fixture, env) {
   cpSync(
@@ -26,6 +28,8 @@ export function setup(work, fixture, env) {
   writeFileSync(join(fixture, 'README.md'), 'Synthetic change\n');
   git('add', 'README.md');
   git('commit', '-qm', 'Change fixture');
+  writeFileSync(join(fixture, '.env.audit'), 'synthetic-canary');
+  writeFileSync(join(fixture, '.npmrc'), '# synthetic-canary');
   const log = join(work, 'attempts');
   const guarded = {
     ...env,
@@ -38,6 +42,17 @@ export function setup(work, fixture, env) {
   assert.notEqual(probe.status, 0);
   assert.equal(readFileSync(log, 'utf8'), 'connect\n');
   rmSync(log);
+  for (const [test, expected] of [
+    ["require('node:child_process').execFileSync('unexpected')", 'execFileSync'],
+    ["require('node:dns').lookup('test.invalid',()=>{})", 'dns.lookup'],
+    ["require('node:fs/promises').open('.env.audit')", 'sensitive-open'],
+    ["fetch('https://test.invalid')", 'fetch'],
+  ]) {
+    const check = spawnSync(process.execPath, ['-e', test], { env: guarded, cwd: fixture });
+    assert.notEqual(check.status, 0);
+    assert.equal(readFileSync(log, 'utf8'), expected + '\n');
+    rmSync(log);
+  }
   return { guarded, verify: () => assert.equal(existsSync(log), false, 'Detected network activity') };
 }
 
@@ -78,4 +93,54 @@ export async function exercise(client, tools, scan, fixture, run) {
   cli(['audit', '--input', join(fixture, 'audit.json')]);
   assert.equal(used.size, 5);
   assert.deepEqual([...used].sort(), tools.map((t) => t.name).sort());
+}
+
+// Exercise actual wire framing independently from the client SDK.
+export async function protocolCheck(entry, fixture, env, count) {
+  for (const version of ['2025-11-25', '2026-07-28']) {
+    const child = spawn(process.execPath, [entry, 'mcp', '--workspace', fixture], {
+      env,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      timeout: 15000,
+    });
+    const exit = once(child, 'exit');
+    const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+    const clientInfo = { name: 'local-smoke', version: '1' };
+    const modern = version === '2026-07-28';
+    const meta = {
+      'io.modelcontextprotocol/protocolVersion': version,
+      'io.modelcontextprotocol/clientInfo': clientInfo,
+      'io.modelcontextprotocol/clientCapabilities': {},
+    };
+    let seq = 0;
+    const call = async (method, params) => {
+      const id = ++seq;
+      child.stdin.write(
+        JSON.stringify({ jsonrpc: '2.0', id, method, params: modern ? { ...params, _meta: meta } : params }) +
+          '\n',
+      );
+      const line = await lines.next();
+      assert.ok(!line.done);
+      const answer = JSON.parse(line.value);
+      assert.equal(answer.id, id);
+      assert.equal(answer.jsonrpc, '2.0');
+      assert.ok(!answer.error, method + ' ' + JSON.stringify(answer.error));
+      return answer.result;
+    };
+    try {
+      if (!modern) {
+        const hello = await call('initialize', { protocolVersion: version, capabilities: {}, clientInfo });
+        assert.equal(hello.protocolVersion, version);
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+      }
+      assert.equal((await call('tools/list', {})).tools.length, count);
+      const args = { name: 'workspace_health', arguments: { pageSize: 1 } };
+      const first = await call('tools/call', args);
+      assert.equal(first.structuredContent.page.size, 1);
+      assert.deepEqual(first.structuredContent, (await call('tools/call', args)).structuredContent);
+    } finally {
+      child.stdin.end();
+      await exit;
+    }
+  }
 }
