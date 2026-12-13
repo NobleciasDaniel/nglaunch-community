@@ -477,45 +477,80 @@ export const G008: Rule = {
   },
 };
 
+// Preserve exact JSON pointers, including project names such as @scope/app.
+const pointerKey = (key: string) => key.replaceAll('~', '~0').replaceAll('/', '~1');
+function* projectTargets(ctx: AnalysisContext) {
+  function* entries(project: string, cfg: string, prefix: string, root: string, targets: unknown) {
+    if (!isRecord(targets) || !inScope(ctx, project)) return;
+    for (const [name, target] of Object.entries(targets)) {
+      if (isRecord(target))
+        yield { project, cfg, root, name, target, pointer: `${prefix}/${pointerKey(name)}` };
+    }
+  }
+  const projects = ctx.model.angularJson?.data.projects;
+  if (isRecord(projects))
+    for (const [name, p] of Object.entries(projects)) {
+      if (!isRecord(p)) continue;
+      const field = p.architect == null ? 'targets' : 'architect';
+      yield* entries(
+        name,
+        'angular.json',
+        `/projects/${pointerKey(name)}/${field}`,
+        asString(p.root) ?? '',
+        p[field],
+      );
+    }
+  for (const doc of ctx.model.projectJsons) {
+    const root = posixDir(doc.path);
+    yield* entries(asString(doc.data.name) ?? root, doc.path, '/targets', root, doc.data.targets);
+  }
+  for (const m of ctx.model.manifests) {
+    if (!isRecord(m.nx) || !m.name) continue;
+    const root = posixDir(m.path);
+    const project = ctx.model.snapshot.projects.find((p) => p.root === root)?.name ?? m.name;
+    yield* entries(project, m.path, '/nx/targets', root, m.nx.targets);
+  }
+}
+const hasTargets = (ctx: AnalysisContext) =>
+  ctx.model.angularJson ||
+  ctx.model.projectJsons.length ||
+  ctx.model.manifests.some((m) => isRecord(m.nx) && isRecord(m.nx.targets))
+    ? (true as const)
+    : 'no static target metadata';
+
 export const G009: Rule = {
   id: 'NGL-G009',
   category: 'configuration',
   title: 'Target option references a missing file',
   defaultSeverity: 'high',
   edition: 'community',
-  revision: '1',
+  revision: '2',
   docs: {
-    rationale: 'Build/test targets whose tsConfig or entry file is missing fail immediately.',
-    fix: 'Correct the path in the target options or restore the file.',
-    falsePositives:
-      'Paths produced by code generation before the build; options using unresolved interpolation tokens are skipped.',
+    rationale: 'A missing tsConfig or entry file can break a build or test, even in one named configuration.',
+    fix: 'Correct the path in the indicated options or named configuration, or restore the file.',
+    falsePositives: 'Paths generated before a build. Unresolved interpolation tokens are skipped.',
     sources: ['https://angular.dev/reference/configs/workspace-config'],
   },
-  applies: (ctx) =>
-    ctx.model.angularJson || ctx.model.projectJsons.length ? true : 'no angular.json or project.json',
+  applies: hasTargets,
   evaluate: async (ctx) => {
     const out: FindingDraft[] = [];
-    const check = async (
-      project: string,
-      cfg: string,
-      pointerBase: string,
-      root: string,
-      targets: unknown,
-    ) => {
-      if (!isRecord(targets) || !inScope(ctx, project)) return;
-      for (const [tname, t] of Object.entries(targets)) {
-        if (!isRecord(t) || !isRecord(t.options)) continue;
+    for (const { project, cfg, root, name, target, pointer } of projectTargets(ctx)) {
+      const variants: [string | undefined, unknown][] = [[undefined, target.options]];
+      if (isRecord(target.configurations)) variants.push(...Object.entries(target.configurations));
+      for (const [variant, options] of variants) {
+        if (!isRecord(options)) continue;
         for (const key of ['tsConfig', 'main', 'browser']) {
-          const raw = asString(t.options[key]);
+          const raw = asString(options[key]);
           if (!raw) continue;
-          const v = raw.replace(/\{projectRoot\}/g, root || '.').replace(/\{workspaceRoot\}\/?/g, '');
+          const v = raw.replaceAll('{projectRoot}', () => root || '.').replace(/\{workspaceRoot\}\/?/g, '');
           if (/[{}$]/.test(v)) continue;
           const rel = joinRel('', v);
           if (!rel || (await ctx.model.source.exists(rel))) continue;
+          const scope = variant === undefined ? 'options' : `configurations/${pointerKey(variant)}`;
           out.push({
-            identity: [project, tname, key, rel],
+            identity: variant === undefined ? [project, name, key, rel] : [project, name, scope, key, rel],
             confidence: 'high',
-            title: `Project ${project} target "${tname}" option ${key} points to missing ${rel}`,
+            title: `Project ${project} target "${name}"${variant === undefined ? '' : ` configuration "${variant}"`} option ${key} points to missing ${rel}`,
             message: `${cfg} references ${raw}, which does not exist.`,
             project,
             path: cfg,
@@ -523,34 +558,70 @@ export const G009: Rule = {
               {
                 kind: 'config',
                 path: cfg,
-                pointer: `${pointerBase}/${tname}/options/${key}`,
+                pointer: `${pointer}/${scope}/${key}`,
                 excerpt: `"${key}": "${raw}"`,
               },
             ],
           });
         }
       }
-    };
-    const projects =
-      ctx.model.angularJson && isRecord(ctx.model.angularJson.data.projects)
-        ? ctx.model.angularJson.data.projects
-        : {};
-    for (const [name, p] of Object.entries(projects)) {
-      if (isRecord(p))
-        await check(
-          name,
-          'angular.json',
-          `/projects/${name}/architect`,
-          asString(p.root) ?? '',
-          p.architect ?? p.targets,
-        );
-    }
-    for (const doc of ctx.model.projectJsons) {
-      const root = doc.path === 'project.json' ? '' : doc.path.slice(0, -'/project.json'.length);
-      await check(asString(doc.data.name) ?? root, doc.path, '/targets', root, doc.data.targets);
     }
     return out;
   },
 };
 
-export const configurationRules: Rule[] = [G001, G002, G003, G004, G005, G006, G007, G008, G009];
+export const G012: Rule = {
+  id: 'NGL-G012',
+  category: 'configuration',
+  title: 'Default target configuration is missing',
+  defaultSeverity: 'high',
+  edition: 'community',
+  revision: '1',
+  docs: {
+    rationale: 'The selected defaultConfiguration must refer to a named configuration of the same target.',
+    fix: 'Use an existing configuration name, define the missing configuration or remove the default.',
+    falsePositives:
+      'Nx plugins or external presets may supply configurations dynamically. Check the resolved Nx project before editing.',
+    sources: [
+      'https://angular.dev/reference/configs/workspace-config',
+      'https://nx.dev/docs/reference/project-configuration',
+    ],
+  },
+  applies: hasTargets,
+  evaluate: (ctx) => {
+    const out: FindingDraft[] = [];
+    const defaults = ctx.model.nxJson?.data.targetDefaults;
+    for (const { project, cfg, name, target, pointer } of projectTargets(ctx)) {
+      const selected = asString(target.defaultConfiguration);
+      if (!selected || /[{}$]/.test(selected)) continue;
+      const executor = asString(target.executor) ?? asString(target.builder);
+      const inherited = isRecord(defaults)
+        ? ((executor ? defaults[executor] : undefined) ?? defaults[name])
+        : undefined;
+      const configs = [target.configurations, isRecord(inherited) ? inherited.configurations : undefined];
+      const missing = selected
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => !configs.some((c) => isRecord(c) && Object.hasOwn(c, s)));
+      if (!missing.length) continue;
+      out.push({
+        identity: [project, name, 'defaultConfiguration', selected],
+        project,
+        path: cfg,
+        confidence: ctx.model.nxJson ? 'medium' : 'high',
+        title: `Project ${project} target "${name}" has an undefined default configuration`,
+        message: `${cfg} does not define ${missing.join(', ')} for ${name}.`,
+        evidence: [
+          {
+            kind: 'config',
+            path: cfg,
+            pointer: `${pointer}/defaultConfiguration`,
+            excerpt: `"defaultConfiguration": "${selected}"`,
+          },
+        ],
+      });
+    }
+    return out;
+  },
+};
+export const configurationRules: Rule[] = [G001, G002, G003, G004, G005, G006, G007, G008, G009, G012];

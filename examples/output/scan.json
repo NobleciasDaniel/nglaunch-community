@@ -3,7 +3,7 @@
   "reportType": "scan",
   "tool": {
     "name": "nglaunch",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "edition": "community"
   },
   "ruleData": {
@@ -454,7 +454,7 @@
     {
       "analysis": "rules:configuration",
       "status": "pass",
-      "detail": "9/9 rules applicable"
+      "detail": "10/10 rules applicable"
     }
   ],
   "findings": [
@@ -926,5 +926,5 @@
   },
   "durationMs": 0,
   "generatedAt": "2026-12-11T00:00:00.000Z",
-  "scanFingerprint": "99abce60838f8542"
+  "scanFingerprint": "503665d7f5d7928c"
 }

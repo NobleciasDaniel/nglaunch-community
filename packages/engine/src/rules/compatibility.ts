@@ -24,6 +24,51 @@ import {
 
 type Rule = RuleDefinition<AnalysisContext>;
 
+/** Target ranges may span several Angular minors. Keep their requirements separate. */
+export function checkAngularTarget(ctx: AnalysisContext, angular: string) {
+  function check(actual: string | undefined, expected: string) {
+    const range = actual && rangeOf(actual);
+    const status = !range
+      ? 'unknown'
+      : rangeSubset(range, expected)
+        ? 'compatible'
+        : rangesIntersect(range, expected)
+          ? 'partial'
+          : 'incompatible';
+    return { actual: actual ?? null, expected, status };
+  }
+  function dependency(name: string, expected: string) {
+    const fact = versionOf(ctx, name);
+    return { ...check(fact?.declared ?? fact?.version, expected), kind: fact?.kind ?? 'unknown' };
+  }
+  const { angularVersions, nxMatrix } = ctx.data;
+  const matches = (row: { angular: string }) => rangesIntersect(angular, row.angular);
+  const requirements = angularVersions.rows.filter(matches).map((row) => ({
+    angular: row.angular,
+    typescript: dependency('typescript', row.typescript),
+    rxjs: dependency('rxjs', row.rxjs),
+    node: ctx.model.nodeDecls.length
+      ? ctx.model.nodeDecls.map((d) => ({ source: d.source, ...check(d.value, row.node) }))
+      : [check(undefined, row.node)],
+  }));
+  const nx = hasPackage(ctx, 'nx')
+    ? nxMatrix.rows.filter(matches).map((row) => ({
+        angular: row.angular,
+        ...dependency('nx', row.nx),
+      }))
+    : undefined;
+  return {
+    angular,
+    coverage: requirements.length ? 'listed' : 'unknown',
+    requirements,
+    ...(nx ? { nx, nxCoverage: nx.length ? 'listed' : 'unknown' } : {}),
+    sources: [angularVersions, ...(nx ? [nxMatrix] : [])].map(({ source, retrieved }) => ({
+      source,
+      retrieved,
+    })),
+  };
+}
+
 /** Packages released in lockstep with @angular/core (same exact version). */
 export const FRAMEWORK_PACKAGES = [
   '@angular/animations',

@@ -25,6 +25,7 @@ export function explainPackage(
   name: string,
   edition: Edition,
   maxPaths?: number,
+  maxDepth?: number,
 ): PackageExplanation {
   if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/i.test(name) || name.length > 214) {
     throw new NgLaunchError('E_USAGE', `Invalid package name: ${JSON.stringify(name)}`);
@@ -48,8 +49,10 @@ export function explainPackage(
     return out;
   }
   out.graphSource = idx.graph.source;
+  if (maxDepth !== undefined)
+    out.limitations.push(`Dependency paths and counts include at most ${maxDepth} hops from the importer.`);
   for (const n of idx.byName.get(name) ?? []) {
-    const all = idx.pathsTo(n.id, Math.max(limit, 50));
+    const all = idx.pathsTo(n.id, Math.max(limit, 50), undefined, maxDepth);
     const inst: PackageExplanation['instances'][number] = {
       id: n.id,
       version: n.version,

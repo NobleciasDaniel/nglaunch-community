@@ -5,7 +5,7 @@ the checkout.
 
 ## GitHub Actions (Community)
 
-Use this pin once 1.0.1 is available on npm. If you use 1.0.0, keep the [supplemental notice](../../NOTICE-1.0.0.md) with it. For environments without registry access,
+Pin the CLI version in CI for repeatable checks. If you use 1.0.0, keep the [supplemental notice](../../NOTICE-1.0.0.md) with it. For environments without registry access,
 build Community using the [quickstart](../quickstart.md) and install the verified tarball with `--offline --ignore-scripts`.
 
 ```yaml
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install --global --ignore-scripts @nglaunch/cli@1.0.1
+      - run: npm install --global --ignore-scripts @nglaunch/cli@1.0.2
       - run: nglaunch doctor --format markdown >> "$GITHUB_STEP_SUMMARY"
       - run: nglaunch doctor --fail-on high
 ```

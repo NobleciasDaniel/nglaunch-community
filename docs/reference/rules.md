@@ -1,6 +1,6 @@
 # Rule catalog
 
-32 Community rules. Every finding carries evidence (file + JSON pointer or lockfile entry), a confidence level, the rule revision and the data sources used. Use `nglaunch explain --rule <ID>` for the same information in the terminal.
+33 Community rules. Every finding carries evidence (file + JSON pointer or lockfile entry), a confidence level, the rule revision and the data sources used. Use `nglaunch explain --rule <ID>` for the same information in the terminal.
 
 | ID | Title | Edition | Category | Default severity |
 | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@
 | [NGL-G007](#ngl-g007) | CI Node.js version drifts from supported or declared versions | community | configuration | medium |
 | [NGL-G008](#ngl-g008) | Node.js declarations disagree | community | configuration | low |
 | [NGL-G009](#ngl-g009) | Target option references a missing file | community | configuration | high |
+| [NGL-G012](#ngl-g012) | Default target configuration is missing | community | configuration | high |
 | [NGL-W001](#ngl-w001) | Multiple lockfiles | community | workspace | medium |
 | [NGL-W002](#ngl-w002) | Missing lockfile | community | workspace | medium |
 | [NGL-W003](#ngl-w003) | packageManager field disagrees with lockfile | community | workspace | medium |
@@ -254,12 +255,21 @@
 
 ## NGL-G009
 
-**Target option references a missing file** · community · configuration · default severity high · revision 1
+**Target option references a missing file** · community · configuration · default severity high · revision 2
 
-- **Why it matters:** Build/test targets whose tsConfig or entry file is missing fail immediately.
-- **How to fix:** Correct the path in the target options or restore the file.
-- **False positives / when to ignore:** Paths produced by code generation before the build; options using unresolved interpolation tokens are skipped.
+- **Why it matters:** A missing tsConfig or entry file can break a build or test, even in one named configuration.
+- **How to fix:** Correct the path in the indicated options or named configuration, or restore the file.
+- **False positives / when to ignore:** Paths generated before a build. Unresolved interpolation tokens are skipped.
 - **Sources:** <https://angular.dev/reference/configs/workspace-config>
+
+## NGL-G012
+
+**Default target configuration is missing** · community · configuration · default severity high · revision 1
+
+- **Why it matters:** The selected defaultConfiguration must refer to a named configuration of the same target.
+- **How to fix:** Use an existing configuration name, define the missing configuration or remove the default.
+- **False positives / when to ignore:** Nx plugins or external presets may supply configurations dynamically. Check the resolved Nx project before editing.
+- **Sources:** <https://angular.dev/reference/configs/workspace-config>, <https://nx.dev/docs/reference/project-configuration>
 
 ## NGL-W001
 

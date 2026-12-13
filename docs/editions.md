@@ -8,8 +8,8 @@ The public repository builds Community. Pro is distributed separately.
 | Package                      | [`@nglaunch/cli`](https://www.npmjs.com/package/@nglaunch/cli)          | `@nglaunch/pro` (private tarball, never on a public registry)                            |
 | License                      | MIT                                                                     | Commercial (honor system, no keys, no DRM, no telemetry)                                 |
 | Commands                     | doctor, compatibility, dependencies, config, audit, explain, rules, mcp | all Community commands + migrate, compare, impact, baseline create, validate, ci, report |
-| Rules                        | 32                                                                      | 41 (adds G010, G011, M001–M006, A003)                                                    |
-| Dependency path explanations | 1 path per package                                                      | up to 5 paths                                                                            |
+| Rules                        | 33                                                                      | 42 (adds G010, G011, M001–M006, A003)                                                    |
+| Dependency path explanations | 1 path per package                                                      | up to 10 paths                                                                           |
 | Audit                        | import and correlate with lockfile                                      | + root causes and remediation candidates checked against your framework (A003)           |
 | Formats                      | terminal, Markdown, JSON                                                | + HTML, SARIF 2.1.0, agent context                                                       |
 | MCP tools                    | 5                                                                       | 12                                                                                       |

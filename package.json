@@ -1,6 +1,6 @@
 {
   "name": "nglaunch-monorepo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "NgLaunch Community — offline diagnostics for Angular and Nx workspaces.",

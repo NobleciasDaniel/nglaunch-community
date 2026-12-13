@@ -1,4 +1,4 @@
-NgLaunch Community 1.0.1 · doctor
+NgLaunch Community 1.0.2 · doctor
 Workspace: nx-integrated, npm-workspaces · package manager npm · 3 project(s)
 Versions: Angular 19.2.14 (resolved) · Nx 20.8.2 (resolved)
 Rule data 7f026f7c1e4fb7ed (sources retrieved 2026-12-11, 0 days old) · offline

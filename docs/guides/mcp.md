@@ -21,6 +21,15 @@ Logs go to stderr; stdout carries only JSON-RPC.
 | `analyze_dependencies` | Community | Peer conflicts, duplicates, overrides; with `package`, why it is installed. |
 | `explain_finding`      | Community | Rule rationale, fix and sources; with `fingerprint`, the full evidence.     |
 
+`check_compatibility` accepts an Angular `target` such as `{"target":20}`, `{"target":"20.2.1"}` or `{"target":"angular@20.2"}`.
+Current findings stay unchanged. The additional `target` object compares TypeScript, RxJS, Node
+declarations and Nx (when present) against each matching range. Unlisted versions have unknown
+coverage. A partial match means some versions in the declared range fall outside the requirement.
+
+Use `analyze_dependencies` with `{"package":"tslib","depth":2}` to include dependency paths up to
+two hops from an importer. A direct dependency is one hop. The optional integer `depth` (1–50)
+requires `package` and limits the paths and counts, leaving all findings and package instances visible.
+
 All tools declare `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`. Strings
 taken from the repository are marked as untrusted data in every response.
 
