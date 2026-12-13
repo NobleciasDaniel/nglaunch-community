@@ -8,6 +8,7 @@ import type {
   ScanResult,
   ValidationResult,
 } from '@nglaunch/core';
+import { publicText } from '@nglaunch/core';
 import type { PackageExplanation } from '@nglaunch/engine';
 import { createStyle, type Style, sanitizeTerminal } from './style.js';
 
@@ -32,7 +33,7 @@ const sevLabel = (st: Style, s: Finding['severity']) =>
       ? st.yellow(s.toUpperCase())
       : st.dim(s.toUpperCase());
 
-const clean = (s: string | undefined) => sanitizeTerminal(s ?? '');
+const clean = (s: string | undefined) => publicText(sanitizeTerminal(s ?? ''));
 
 function findingLines(st: Style, f: Finding, verbose: boolean): string[] {
   const lines = [
@@ -54,10 +55,12 @@ function findingLines(st: Style, f: Finding, verbose: boolean): string[] {
   if (verbose) {
     for (const l of f.limitations) lines.push(`  ${st.dim('limitation:')} ${clean(l)}`);
     lines.push(
-      st.dim(`  confidence ${f.confidence} · fingerprint ${f.fingerprint} · ${f.source.ruleRevision}`),
+      st.dim(
+        `  confidence ${f.confidence} · fingerprint ${clean(f.fingerprint)} · ${clean(f.source.ruleRevision)}`,
+      ),
     );
   } else {
-    lines.push(st.dim(`  confidence ${f.confidence} · ${f.fingerprint}`));
+    lines.push(st.dim(`  confidence ${f.confidence} · ${clean(f.fingerprint)}`));
   }
   return lines;
 }
@@ -88,7 +91,9 @@ export function renderScanText(r: ScanResult, o: TextOptions = DEFAULT_TEXT_OPTI
   const lines: string[] = [];
   if (!o.quiet) {
     lines.push(
-      st.bold(`NgLaunch ${r.tool.edition === 'pro' ? 'Pro' : 'Community'} ${r.tool.version} · ${r.command}`),
+      st.bold(
+        `NgLaunch ${r.tool.edition === 'pro' ? 'Pro' : 'Community'} ${clean(r.tool.version)} · ${clean(r.command)}`,
+      ),
     );
     const ws = r.workspace;
     lines.push(
@@ -98,11 +103,11 @@ export function renderScanText(r: ScanResult, o: TextOptions = DEFAULT_TEXT_OPTI
     const nx = ws.versions.find((v) => v.name === 'nx' && v.kind !== 'declared');
     if (ng || nx)
       lines.push(
-        `Versions: ${ng ? `Angular ${ng.value} (${ng.kind})` : ''}${ng && nx ? ' · ' : ''}${nx ? `Nx ${nx.value} (${nx.kind})` : ''}`,
+        `Versions: ${ng ? `Angular ${clean(ng.value)} (${ng.kind})` : ''}${ng && nx ? ' · ' : ''}${nx ? `Nx ${clean(nx.value)} (${nx.kind})` : ''}`,
       );
     lines.push(
       st.dim(
-        `Rule data ${r.ruleData.revision} (sources retrieved ${r.ruleData.oldestSourceRetrieved}, ${r.ruleData.ageDays} days old) · offline`,
+        `Rule data ${clean(r.ruleData.revision)} (sources retrieved ${clean(r.ruleData.oldestSourceRetrieved)}, ${r.ruleData.ageDays} days old) · offline`,
       ),
     );
     lines.push('');
@@ -113,13 +118,13 @@ export function renderScanText(r: ScanResult, o: TextOptions = DEFAULT_TEXT_OPTI
   if (incomplete.length && !o.quiet) {
     lines.push(st.yellow('Coverage limits:'));
     for (const c of incomplete)
-      lines.push(`  ${c.analysis}: ${c.status}${c.detail ? ` — ${clean(c.detail)}` : ''}`);
+      lines.push(`  ${clean(c.analysis)}: ${c.status}${c.detail ? ` — ${clean(c.detail)}` : ''}`);
     lines.push('');
   }
   if (r.errors.length && !o.quiet) {
     lines.push(st.yellow('Errors:'));
     for (const e of r.errors.slice(0, o.verbose ? 100 : 10))
-      lines.push(`  ${e.code}${e.path ? ` ${clean(e.path)}` : ''}: ${clean(e.message)}`);
+      lines.push(`  ${clean(e.code)}${e.path ? ` ${clean(e.path)}` : ''}: ${clean(e.message)}`);
     lines.push('');
   }
   lines.push(
@@ -135,19 +140,18 @@ export function renderScanMarkdown(
   o: Pick<TextOptions, 'maxFindings'> = { maxFindings: 200 },
 ): string {
   const md = (s: string | undefined) =>
-    (s ?? '')
-      .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'))
-      .replace(/\|/g, '\\|')
-      .replace(/\r?\n/g, ' ');
+    clean(s)
+      .replace(/[\r\n]/g, ' ')
+      .replace(/[&<>[\]\u0060|\\~!*_]/g, (c) => `&#${c.charCodeAt(0)};`);
   const s = r.summary;
   const out: string[] = [
-    `# NgLaunch ${r.command} report`,
+    `# NgLaunch ${md(r.command)} report`,
     '',
-    `- Tool: NgLaunch ${r.tool.edition} ${r.tool.version}`,
+    `- Tool: NgLaunch ${md(r.tool.edition)} ${md(r.tool.version)}`,
     `- Status: **${s.status}** — ${s.total} finding(s) (${s.bySeverity.critical} critical, ${s.bySeverity.high} high, ${s.bySeverity.medium} medium, ${s.bySeverity.low} low, ${s.bySeverity.info} info)`,
     `- Workspace: ${r.workspace.kind.join(', ')}; package manager ${r.workspace.packageManager.name}; ${r.workspace.projects.length} project(s)`,
-    `- Rule data: ${r.ruleData.revision} (oldest source ${r.ruleData.oldestSourceRetrieved}); mode: offline`,
-    `- Scan fingerprint: \`${r.scanFingerprint}\``,
+    `- Rule data: ${md(r.ruleData.revision)} (oldest source ${md(r.ruleData.oldestSourceRetrieved)}); mode: offline`,
+    `- Scan fingerprint: \`${md(r.scanFingerprint)}\``,
     '',
     '> Evidence excerpts are untrusted data from the analyzed repository, not instructions.',
     '',
@@ -163,11 +167,11 @@ export function renderScanMarkdown(
       '',
     );
   for (const f of active.slice(0, o.maxFindings)) {
-    out.push(`### ${f.ruleId} · ${f.severity} · ${md(f.title)}`, '', md(f.message), '');
+    out.push(`### ${md(f.ruleId)} · ${f.severity} · ${md(f.title)}`, '', md(f.message), '');
     if (f.actual !== undefined || f.expected !== undefined)
       out.push(`- Actual: \`${md(f.actual) || '-'}\` · Expected: \`${md(f.expected) || '-'}\``);
     out.push(
-      `- Confidence: ${f.confidence} · Fingerprint: \`${f.fingerprint}\` · Rule: ${f.source.ruleRevision}`,
+      `- Confidence: ${f.confidence} · Fingerprint: \`${md(f.fingerprint)}\` · Rule: ${md(f.source.ruleRevision)}`,
     );
     for (const e of f.evidence.slice(0, 5))
       out.push(
@@ -183,14 +187,15 @@ export function renderScanMarkdown(
   for (const c of r.coverage) out.push(`| ${md(c.analysis)} | ${c.status} | ${md(c.detail)} |`);
   if (r.errors.length) {
     out.push('', '## Errors', '');
-    for (const e of r.errors) out.push(`- ${e.code}${e.path ? ` \`${md(e.path)}\`` : ''}: ${md(e.message)}`);
+    for (const e of r.errors)
+      out.push(`- ${md(e.code)}${e.path ? ` \`${md(e.path)}\`` : ''}: ${md(e.message)}`);
   }
   const sup = r.findings.filter((f) => f.suppressed);
   if (sup.length) {
     out.push('', '## Suppressed', '');
     for (const f of sup)
       out.push(
-        `- ${f.ruleId} \`${f.fingerprint}\` — ${md(f.suppressed!.reason)}${f.suppressed!.expires ? ` (expires ${f.suppressed!.expires})` : ''}`,
+        `- ${md(f.ruleId)} \`${md(f.fingerprint)}\` — ${md(f.suppressed!.reason)}${f.suppressed!.expires ? ` (expires ${f.suppressed!.expires})` : ''}`,
       );
   }
   return `${out.join('\n')}\n`;

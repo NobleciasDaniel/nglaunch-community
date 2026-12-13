@@ -1,8 +1,8 @@
 # Inicio rápido (cinco minutos)
 
 NgLaunch diagnostica espacios de trabajo Angular y Nx a partir de manifiestos, lockfiles y
-configuración. Es local, de solo lectura y sin conexión: nunca ejecuta código del proyecto, nunca
-instala nada, nunca lee `.env` ni credenciales y no envía telemetría.
+configuración. El análisis funciona sin conexión y sin instalar ni ejecutar el proyecto.
+Omite rutas sensibles como `.env`. Revisa los informes antes de compartirlos.
 
 ## 1. Instalar
 
@@ -13,6 +13,8 @@ npm install --global @nglaunch/cli
 nglaunch --version
 ```
 
+Si usas la versión 1.0.0, conserva el [aviso de licencia de Yarn](../../NOTICE-1.0.0.md) con esa copia.
+
 ### Opción para instalar sin conexión
 
 Para crear un paquete que puedas instalar sin conexión, descarga [Community desde GitHub](https://github.com/NobleciasDaniel/nglaunch-community) y ejecuta estos comandos en la carpeta del proyecto con npm 10.
@@ -21,7 +23,7 @@ Para crear un paquete que puedas instalar sin conexión, descarga [Community des
 npm ci --ignore-scripts
 npm run build
 npm run smoke
-npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.0.tgz
+npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.1.tgz
 nglaunch --version
 ```
 

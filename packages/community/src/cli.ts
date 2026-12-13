@@ -13,6 +13,7 @@ import {
   type Limits,
   NgLaunchError,
   type PolicyEvaluation,
+  publicText,
   type RuleMeta,
   redact,
   resolveWorkspaceRoot,
@@ -177,8 +178,8 @@ export async function emit(
   content: string,
 ): Promise<void> {
   if (o.output) {
-    const abs = await writeOutputFile(ctx.io.cwd, o.output, content);
-    if (!o.quiet) ctx.io.stderr(`Wrote ${redact(abs, { workspaceRoot: ctx.io.cwd })}\n`);
+    await writeOutputFile(ctx.io.cwd, o.output, content);
+    if (!o.quiet) ctx.io.stderr('Wrote output file\n');
   } else {
     ctx.io.stdout(content);
   }
@@ -257,7 +258,7 @@ export function createProgram(ctx: CliContext): Command {
     .exitOverride()
     .configureOutput({
       writeOut: (s) => ctx.io.stdout(s),
-      writeErr: (s) => ctx.io.stderr(s),
+      writeErr: (s) => ctx.io.stderr(publicText(s, { workspaceRoot: ctx.io.cwd })),
       // Deterministic wrapping: COLUMNS when set, the terminal width on a TTY, otherwise 80.
       getOutHelpWidth: () => helpWidth(ctx),
       getErrHelpWidth: () => helpWidth(ctx),
@@ -495,13 +496,15 @@ export async function runCli(
       return ExitCode.USAGE;
     }
     if (isNgLaunchError(e)) {
-      ctx.io.stderr(`error [${e.code}]: ${redact(e.message, { workspaceRoot: ctx.io.cwd })}\n`);
-      if (e.hint) ctx.io.stderr(`hint: ${e.hint}\n`);
+      ctx.io.stderr(
+        `error [${e.code}]: ${publicText(e.message, { workspaceRoot: ctx.io.cwd })
+          .replace(/[\r\n]/g, ' ')
+          .slice(0, 512)}\n`,
+      );
+      if (e.hint) ctx.io.stderr(`hint: ${publicText(e.hint)}\n`);
       return e.exitCode;
     }
-    const msg = e instanceof Error ? e.message : String(e);
-    ctx.io.stderr(`internal error: ${redact(msg, { workspaceRoot: ctx.io.cwd })}\n`);
-    if (ctx.io.env.NGLAUNCH_DEBUG && e instanceof Error && e.stack) ctx.io.stderr(`${redact(e.stack)}\n`);
+    ctx.io.stderr('Internal error. Check local paths, permissions and input formats.\n');
     return ExitCode.INTERNAL;
   }
 }

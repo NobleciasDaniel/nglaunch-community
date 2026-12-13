@@ -14,13 +14,10 @@ export function normalizeRelative(input: string): string {
   if (typeof input !== 'string' || input.length === 0)
     throw new NgLaunchError('E_USAGE', 'Path must be a non-empty string');
   if (input.length > 4096) throw new NgLaunchError('E_INPUT_TOO_LARGE', 'Path is too long');
-  if (input.includes('\0')) throw new NgLaunchError('E_PATH_ESCAPE', 'Path contains a NUL byte');
+  if (/\p{Cc}/u.test(input)) throw new NgLaunchError('E_PATH_ESCAPE', 'Path contains control characters');
   const p = input.replace(/\\/g, '/');
   if (p.startsWith('/') || /^[a-zA-Z]:/.test(p) || p.startsWith('//')) {
-    throw new NgLaunchError(
-      'E_PATH_ESCAPE',
-      `Absolute paths are not allowed here: ${redactPathForMessage(input)}`,
-    );
+    throw new NgLaunchError('E_PATH_ESCAPE', 'Absolute paths are not allowed here');
   }
   const parts: string[] = [];
   for (const seg of p.split('/')) {
@@ -45,31 +42,28 @@ export function normalizeRelative(input: string): string {
   return parts.join('/');
 }
 
-function redactPathForMessage(p: string): string {
-  return p.length > 80 ? `${p.slice(0, 77)}...` : p;
-}
-
 export function isWithin(rootReal: string, candidateReal: string): boolean {
-  // Windows paths are case-insensitive; compare normalized forms there.
-  const win = process.platform === 'win32';
-  const rel = win
-    ? path.win32.relative(rootReal.toLowerCase(), candidateReal.toLowerCase())
-    : path.relative(rootReal, candidateReal);
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  // Compare native canonical forms exactly, including on case-sensitive Windows directories.
+  const prefix = rootReal.endsWith(path.sep) ? rootReal : rootReal + path.sep;
+  return rootReal === candidateReal || candidateReal.startsWith(prefix);
 }
 
 /** Resolves a workspace root given on the command line: must exist and be a directory. Returns its realpath. */
 export async function resolveWorkspaceRoot(input: string, cwd: string = process.cwd()): Promise<string> {
   if (!input || input.includes('\0')) throw new NgLaunchError('E_USAGE', 'Invalid --workspace value');
+  if (/^[\\/]{2}|^[a-z]:(?![\\/])/i.test(input) || (process.platform !== 'win32' && /^[a-z]:/i.test(input)))
+    throw new NgLaunchError('E_PATH_ESCAPE', 'Choose a local workspace directory');
   const abs = path.resolve(cwd, input);
+  assertReadablePath(abs);
   let real: string;
   try {
     real = await realpath(abs);
   } catch {
-    throw new NgLaunchError('E_NOT_FOUND', `Workspace directory not found: ${input}`);
+    throw new NgLaunchError('E_NOT_FOUND', 'Workspace directory not found');
   }
+  assertReadablePath(real);
   const st = await stat(real);
-  if (!st.isDirectory()) throw new NgLaunchError('E_USAGE', `Workspace path is not a directory: ${input}`);
+  if (!st.isDirectory()) throw new NgLaunchError('E_USAGE', 'Workspace path is not a directory');
   return real;
 }
 
@@ -129,7 +123,10 @@ export function toWorkspaceRelative(rootReal: string, abs: string): string {
  * environment files. Matching is on the final path segment, case-insensitive.
  */
 const DENIED_BASENAMES = [
-  /^\.env(\..*)?$/i,
+  /^\.env/i,
+  /^\.?(?:auth|tokens?|secrets?|service[-_]?account(?:[-_].*)?|application_default_credentials)\.(?:json|ya?ml|toml)$/i,
+  /^\.?(?:gitconfig|git-credentials|pypirc|netrc|keychain|keychain-db|boto)$/i,
+  /\.(?:keychain(?:-db)?|kdbx|ppk|der)$/i,
   /^\.npmrc$/i,
   /^\.yarnrc(\.yml)?$/i,
   /^\.pnpmrc$/i,
@@ -141,10 +138,24 @@ const DENIED_BASENAMES = [
   /^\.pnp\.c?js$/i,
   /^\.pnp\.loader\.mjs$/i,
 ];
-const DENIED_DIRS = new Set(['.ssh', '.aws', '.gnupg', '.docker', '.kube', '.azure', '.config']);
+const DENIED_DIRS = new Set([
+  '.git',
+  '.ssh',
+  '.aws',
+  '.gcloud',
+  '.credentials',
+  '.secrets',
+  '.password-store',
+  '.kube-config',
+  '.gnupg',
+  '.docker',
+  '.kube',
+  '.azure',
+  '.config',
+]);
 
 export function isDeniedPath(rel: string): boolean {
-  const segs = rel.split('/');
+  const segs = rel.split(/[\\/]/).map((s) => s.split(':')[0]!.replace(/[. ]+$/, ''));
   const base = segs.at(-1) ?? '';
   if (segs.some((s) => DENIED_DIRS.has(s.toLowerCase()))) return true;
   return DENIED_BASENAMES.some((re) => re.test(base));

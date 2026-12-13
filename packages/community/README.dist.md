@@ -1,8 +1,8 @@
 # NgLaunch Community (`nglaunch`)
 
-Offline, read-only diagnostics for Angular and Nx workspaces. NgLaunch reads your manifests,
-lockfiles and configuration (never your source code, never `.env` or `.npmrc` credentials), never
-executes project code, and never touches the network.
+Offline diagnostics for Angular and Nx workspaces. NgLaunch reads manifests, lockfiles and configuration as data. It skips sensitive paths such as `.env` and `.npmrc`. Only explicit output options write reports. Review results before sharing them or using an MCP client that forwards results to a model.
+
+If you keep an older copy of 1.0.0, retain the full BSD notice for `@yarnpkg/parsers` 3.1.0 from the bundled THIRD_PARTY_NOTICES.md with that copy.
 
 ```sh
 nglaunch doctor -w path/to/workspace          # everything

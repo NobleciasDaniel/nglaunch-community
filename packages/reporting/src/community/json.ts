@@ -1,6 +1,7 @@
+import { reportJson } from '@nglaunch/core';
 /** Deterministic JSON: stable key order as constructed, 2-space indent, trailing newline, no banners. */
 export function renderJson(report: unknown): string {
-  return `${JSON.stringify(report, null, 2)}\n`;
+  return `${reportJson(report, 2)}\n`;
 }
 
 /** Removes declared volatile fields (timestamps, durations) for golden comparisons. */

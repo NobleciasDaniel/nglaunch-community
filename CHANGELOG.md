@@ -5,6 +5,13 @@ All notable changes to NgLaunch are documented here. The format follows
 [Semantic Versioning](https://semver.org/). JSON report contracts are versioned separately by
 `schemaVersion` (see `schemas/`).
 
+## [1.0.1] - Candidate
+
+- Restore the complete BSD-2-Clause notice for `@yarnpkg/parsers` 3.1.0. Users keeping 1.0.0 can save [the supplemental notice](NOTICE-1.0.0.md) alongside that version.
+- Reject sensitive inputs, hard-linked inputs, parent traversal and linked output directories. Use a direct local output path. Output files are private by default where supported.
+- Mask additional sensitive values in CLI and MCP responses and neutralize untrusted Markdown formatting. Review any output before sharing it.
+- Preserve the v1.0.0 report schemas and existing CLI names. Analysis remains offline.
+
 ## [1.0.0] - 2026-12-12
 
 First public release of [NgLaunch Community on npm](https://www.npmjs.com/package/@nglaunch/cli/v/1.0.0).

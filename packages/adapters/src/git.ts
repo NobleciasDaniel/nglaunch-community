@@ -60,6 +60,10 @@ function gitEnv(): NodeJS.ProcessEnv {
   env.GIT_PAGER = 'cat';
   env.LC_ALL = 'C';
   env.GIT_CONFIG_NOSYSTEM = '1';
+  env.GIT_CONFIG_GLOBAL = process.platform === 'win32' ? 'NUL' : '/dev/null';
+  env.GIT_ALLOW_PROTOCOL = '';
+  env.GIT_NO_LAZY_FETCH = '1';
+  env.GIT_NO_REPLACE_OBJECTS = '1';
   return env;
 }
 
@@ -132,12 +136,7 @@ export async function runGit(
       finish(() => {
         const result = { code: code ?? -1, stdout: Buffer.concat(chunks), stderr };
         if (code !== 0 && !opts.allowFail) {
-          reject(
-            new NgLaunchError(
-              'E_GIT',
-              `git ${args[0]} failed (${code}): ${stderr.trim().split('\n')[0] ?? ''}`,
-            ),
-          );
+          reject(new NgLaunchError('E_GIT', `git ${args[0]} failed (${code})`));
         } else resolve(result);
       }),
     );
@@ -191,7 +190,14 @@ export class GitRepo {
       });
     }
     const [top = '', prefix = ''] = r.stdout.toString('utf8').split('\n');
-    return new GitRepo(workspaceRoot, top.trim(), prefix.trim().replace(/\/$/, ''), opts);
+    const filters = await runGit(
+      workspaceRoot,
+      ['config', '--name-only', '--get-regexp', '^filter\\..*\\.(process|clean|smudge)$'],
+      { ...opts, allowFail: true },
+    );
+    if (filters.code !== 1)
+      throw new NgLaunchError('E_GIT', 'Git analysis requires a repository without external file filters');
+    return new GitRepo(workspaceRoot, top, prefix.replace(/\/$/, ''), opts);
   }
 
   private git(args: string[], extra: GitRunOptions = {}) {
@@ -281,14 +287,14 @@ export class GitRepo {
 
   /** A read-only FileSource over the tree of `oid`, scoped to the workspace prefix. */
   async treeSource(oid: string, label: string, limits: Partial<Limits> = {}): Promise<GitTreeSource> {
-    const r = await this.git(['ls-tree', '-r', '-z', '-l', '--full-tree', oid]);
+    const r = await this.git(['ls-tree', '-r', '-z', '-l', '--full-name', oid, '--', '.']);
     const files = new Map<string, { oid: string; size: number }>();
     for (const line of r.stdout.toString('utf8').split('\0')) {
       if (!line) continue;
       const tab = line.indexOf('\t');
-      const [, type, blob, size] = line.slice(0, tab).split(/\s+/);
+      const [mode, type, blob, size] = line.slice(0, tab).split(/\s+/);
       const p = line.slice(tab + 1);
-      if (type !== 'blob' || !blob) continue;
+      if (mode === '120000' || type !== 'blob' || !blob) continue;
       const rel = this.prefix
         ? p.startsWith(`${this.prefix}/`)
           ? p.slice(this.prefix.length + 1)

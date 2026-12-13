@@ -8,14 +8,20 @@ NgLaunch identifies Angular and Nx version conflicts, broken dependency chains a
 errors. Each finding points to the file, JSON field or lockfile entry behind it. Run the same
 checks locally, in CI or through an AI coding agent.
 
-- **Local and read-only.** Never executes project code or scripts, never installs, never writes to your repository.
+- **Local and read-only.** Analysis runs without project scripts or installation. Only explicit output options write files.
 - **Offline.** No network access, no telemetry, no account. Works in air-gapped CI.
-- **Private by design.** Never reads `.env`, `.npmrc`, `.yarnrc.yml`, keys or `.pnp.cjs`; redacts credentials, tokens and absolute paths.
+- **Private by design.** Blocks sensitive paths such as `.env` and `.npmrc` and masks common secrets. Inspect reports before sharing. MCP clients can forward results.
 - **Agent-ready.** The same analyses are exposed as an MCP server (stdio) for Codex, Claude Code, Cursor and VS Code.
+
+**Using 1.0.0?** Keep the [supplemental Yarn license notice](NOTICE-1.0.0.md) with your copy.
+
+[Install Community for free](#five-minute-quickstart) · [Compare licenses and check Pro availability](https://nglaunch.dev/pricing.html) · [Read the terms in Spanish](https://nglaunch.dev/legal.html#licencia-pro)
+
+Community remains free under MIT. Pro adds staged upgrade plans, branch comparisons and CI policies. Individual covers one named developer. Team covers up to ten in one organization. Both include released 1.x updates while licensed. Ko-fi contributions do not purchase a license.
 
 ## Five-minute quickstart
 
-Install [NgLaunch Community 1.0.0](https://www.npmjs.com/package/@nglaunch/cli) with Node.js 22.12 or later.
+Install [NgLaunch Community](https://www.npmjs.com/package/@nglaunch/cli) with Node.js 22.12 or later.
 
 ```sh
 npm install --global @nglaunch/cli
@@ -42,7 +48,7 @@ See the [quickstart](docs/quickstart.md) to build a tarball for offline installa
 Example output (real, from [`fixtures/synthetic/nx-monorepo`](fixtures/synthetic/nx-monorepo)):
 
 ```text
-NgLaunch Community 1.0.0 · doctor
+NgLaunch Community 1.0.1 · doctor
 Workspace: nx-integrated, npm-workspaces · package manager npm · 3 project(s)
 Versions: Angular 19.2.14 (resolved) · Nx 20.8.2 (resolved)
 

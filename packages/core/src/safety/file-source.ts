@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { open, readdir } from 'node:fs/promises';
+import { lstat, open, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { NgLaunchError } from '../errors.js';
 import { DEFAULT_LIMITS, type Limits } from './limits.js';
@@ -62,10 +62,23 @@ export class FsFileSource implements FileSource {
     const normalized = normalizeRelative(rel);
     const real = await resolveReadable(this.root, normalized);
     if (!real) return undefined;
-    const fh = await open(real, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    const before = await lstat(real);
+    if (!before.isFile()) return undefined;
+    if (before.nlink !== 1) throw new NgLaunchError('E_PATH_DENIED', 'Refusing a hard-linked input');
+    const fh = await open(
+      real,
+      constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
+    );
     try {
       const st = await fh.stat();
-      if (!st.isFile()) return undefined;
+      if (
+        !st.isFile() ||
+        st.ino !== before.ino ||
+        st.dev !== before.dev ||
+        st.nlink !== 1 ||
+        (await realpath(real)) !== real
+      )
+        throw new NgLaunchError('E_PATH_DENIED', 'File changed during validation');
       if (st.size > maxBytes) {
         throw new NgLaunchError(
           'E_INPUT_TOO_LARGE',

@@ -14,7 +14,9 @@ const ts = process.env.SOURCE_DATE_EPOCH
   ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString()
   : undefined;
 
-const files = ['RELEASE-NOTES-' + VERSION + '.md'];
+const notice = 'NOTICE-1.0.0.md';
+writeFileSync(join(RELEASE, notice), readFileSync(join(ROOT, notice)));
+const files = ['RELEASE-NOTES-' + VERSION + '.md', notice];
 const purl = (name, version) => `pkg:npm/${name.startsWith('@') ? `%40${name.slice(1)}` : name}@${version}`;
 for (const [edition, name] of [['community', '@nglaunch/cli']]) {
   if (!existsSync(join(ROOT, 'dist', edition, 'meta.json'))) continue;

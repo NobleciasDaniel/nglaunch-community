@@ -115,3 +115,13 @@ describe('GitRepo on a real temporary repository', () => {
     expect(r.code).not.toBe(0);
   });
 });
+
+it('rejects repository-specific file filters before workspace comparisons', async () => {
+  const tmp = tempRepoFrom(resolve(REPO_ROOT, 'fixtures/synthetic/ng17-healthy'));
+  try {
+    git(tmp.dir, 'config', 'filter.synthetic.clean', 'disabled');
+    await expect(GitRepo.open(tmp.dir)).rejects.toThrow(/filters/);
+  } finally {
+    tmp.cleanup();
+  }
+});

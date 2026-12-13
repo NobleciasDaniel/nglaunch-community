@@ -1,6 +1,6 @@
 {
   "name": "@nglaunch/reporting",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "./community": "./src/community/index.ts"
   },
   "dependencies": {
-    "@nglaunch/core": "1.0.0",
-    "@nglaunch/engine": "1.0.0"
+    "@nglaunch/core": "1.0.1",
+    "@nglaunch/engine": "1.0.1"
   }
 }

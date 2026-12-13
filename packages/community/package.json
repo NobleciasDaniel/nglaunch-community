@@ -1,6 +1,6 @@
 {
   "name": "@nglaunch/community-src",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -8,13 +8,13 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@nglaunch/core": "1.0.0",
-    "@nglaunch/adapters": "1.0.0",
-    "@nglaunch/reporting": "1.0.0",
-    "@nglaunch/rule-data": "1.0.0",
+    "@nglaunch/core": "1.0.1",
+    "@nglaunch/adapters": "1.0.1",
+    "@nglaunch/reporting": "1.0.1",
+    "@nglaunch/rule-data": "1.0.1",
     "@modelcontextprotocol/server": "2.5.0",
     "commander": "^15.1.0",
     "zod": "^4.6.7",
-    "@nglaunch/engine": "1.0.0"
+    "@nglaunch/engine": "1.0.1"
   }
 }

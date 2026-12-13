@@ -4,7 +4,7 @@ const PATTERNS: [RegExp, string][] = [
   // Private key blocks
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED:private-key]'],
   // Credentials embedded in URLs: scheme://user:pass@host or scheme://token@host
-  [/([a-z][a-z0-9+.-]*:\/\/)[^\s/@:'"]+(:[^\s/@'"]*)?@/gi, '$1[REDACTED]@'],
+  [/([a-z][a-z0-9+.-]{0,31}:\/\/)[^\s/@:'"]+(:[^\s/@'"]*)?@/gi, '$1[REDACTED]@'],
   // npm, GitHub, GitLab, Slack, AWS, Google, Stripe style tokens
   [/\bnpm_[A-Za-z0-9]{36}\b/g, '[REDACTED:npm-token]'],
   [/\b(gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})\b/g, '[REDACTED:github-token]'],
@@ -14,6 +14,8 @@ const PATTERNS: [RegExp, string][] = [
   [/\bAIza[0-9A-Za-z_-]{35}\b/g, '[REDACTED:google-key]'],
   [/\b(sk|rk)_(live|test)_[0-9a-zA-Z]{16,}\b/g, '[REDACTED:stripe-key]'],
   [/\bsk-[A-Za-z0-9_-]{20,}\b/g, '[REDACTED:api-key]'],
+  [/\b(Bearer|Basic)[ \t]+[A-Za-z0-9+._~/-]{6,}=*/gi, '$1 [REDACTED]'],
+  [/\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[a-z]{2,24}\b/gi, '[REDACTED:email]'],
   // JWT
   [/\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED:jwt]'],
   // key=value / "key": "value" secrets
@@ -69,4 +71,32 @@ export function excerpt(input: string, max = 300, opts: RedactOptions = {}): str
   // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the intent
   const clean = redact(input, opts).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+/** For data leaving the process. Keep JSON syntax and trusted terminal formatting separate. */
+export function publicText(value: string, opts: RedactOptions = {}): string {
+  return redact(
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: exclude control and bidi overrides
+    value.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ''),
+    opts,
+  );
+}
+
+export function reportJson(value: unknown, space?: number, opts: RedactOptions = {}): string {
+  return JSON.stringify(
+    value,
+    (_key, v: unknown) => {
+      if (typeof v === 'string') return publicText(v, opts);
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+      const pairs = Object.entries(v);
+      const result = Object.create(null) as Record<string, unknown>;
+      for (const [key, item] of pairs) {
+        const safe = publicText(key, opts);
+        if (Object.hasOwn(result, safe)) throw new Error('Ambiguous redacted fields');
+        result[safe] = item;
+      }
+      return result;
+    },
+    space,
+  );
 }
