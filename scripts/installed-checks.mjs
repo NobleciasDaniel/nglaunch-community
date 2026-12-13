@@ -83,6 +83,11 @@ export async function exercise(client, tools, scan, fixture, run) {
     const page = await call(name);
     assert.ok(page.findings.every((f) => scan.findings.some((s) => s.fingerprint === f.fingerprint)));
   }
+  assert.equal((await call('check_compatibility', { target: '20.2' })).target.coverage, 'listed');
+  assert.equal(
+    (await call('analyze_dependencies', { package: 'tslib', depth: 2 })).explanation.package,
+    'tslib',
+  );
   const invalid = await client.callTool({ name: 'workspace_health', arguments: { cursor: 'invalid' } });
   assert.ok(invalid.isError);
   const abort = new AbortController();

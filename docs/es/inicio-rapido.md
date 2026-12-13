@@ -23,7 +23,7 @@ Para crear un paquete que puedas instalar sin conexión, descarga [Community des
 npm ci --ignore-scripts
 npm run build
 npm run smoke
-npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.1.tgz
+npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.2.tgz
 nglaunch --version
 ```
 

@@ -13,7 +13,15 @@ import {
   type Severity,
   TOOL_VERSION,
 } from '@nglaunch/core';
-import { type Category, explainPackage, explainRule, type Rule, scan } from '@nglaunch/engine';
+import {
+  type Category,
+  checkAngularTarget,
+  createContext,
+  explainPackage,
+  explainRule,
+  type Rule,
+  scan,
+} from '@nglaunch/engine';
 import { z } from 'zod';
 
 export const UNTRUSTED_NOTICE =
@@ -335,11 +343,43 @@ export const registerCommunityTools: ToolRegistrar = (server, h) => {
     'Inventory, coverage and all findings (workspace, compatibility, dependencies, configuration) for the authorized workspace. Paginated.',
     ['workspace', 'compatibility', 'dependencies', 'configuration'],
   );
-  scanTool(
+  server.registerTool(
     'check_compatibility',
-    'Compatibility check',
-    'Angular/Node/TypeScript/RxJS/zone.js/Nx compatibility findings against bundled official data.',
-    ['compatibility'],
+    {
+      title: 'Compatibility check',
+      description:
+        'Current compatibility findings. Optional target compares existing dependencies and Node declarations with bundled Angular requirements by version range.',
+      inputSchema: z.object({
+        ...FindingFilterShape,
+        projects: z.array(z.string().max(214)).max(50).optional(),
+        target: z
+          .union([
+            z.number().int().min(1).max(99),
+            z.string().regex(/^(?:angular@)?[1-9]\d?(?:\.(?:0|[1-9]\d{0,2})){0,2}$/),
+          ])
+          .optional()
+          .describe('Angular major, minor or exact version, e.g. 20, "20.2" or "angular@20.2"'),
+      }),
+      outputSchema: z.object({ ...PagedOutput, target: z.unknown().optional() }),
+      annotations: toolAnnotations('Compatibility check'),
+    },
+    async (args, ctx) => {
+      try {
+        return await h.guard(ctx.mcpReq.signal, async (signal) => {
+          const scan = await h.runScan(['compatibility'], signal, args.projects);
+          const page = h.page(scan, args);
+          if (args.target === undefined) return h.ok(page);
+          const model = await buildWorkspaceModel(h.source(), { signal });
+          const target = checkAngularTarget(
+            createContext(model, h.opts.edition),
+            String(args.target).replace(/^angular@/, ''),
+          );
+          return h.ok({ ...page, target });
+        });
+      } catch (e) {
+        return h.fail(e);
+      }
+    },
   );
   scanTool(
     'configuration_health',
@@ -362,6 +402,13 @@ export const registerCommunityTools: ToolRegistrar = (server, h) => {
           .max(214)
           .optional()
           .describe('Package to explain'),
+        depth: z
+          .number()
+          .int()
+          .min(1)
+          .max(50)
+          .optional()
+          .describe('Maximum dependency hops from importer to package (requires package)'),
       }),
       outputSchema: z.object({ ...PagedOutput, explanation: z.unknown().optional() }),
       annotations: toolAnnotations('Dependency analysis'),
@@ -369,11 +416,16 @@ export const registerCommunityTools: ToolRegistrar = (server, h) => {
     async (args, ctx) => {
       try {
         return await h.guard(ctx.mcpReq.signal, async (signal) => {
+          if (args.depth !== undefined && !args.package)
+            throw new NgLaunchError('E_USAGE', 'depth requires package');
           const r = await h.runScan(['dependencies'], signal);
           const paged = h.page(r, args);
           if (!args.package) return h.ok(paged);
           const model = await buildWorkspaceModel(h.source(), { signal });
-          return h.ok({ ...paged, explanation: explainPackage(model, args.package, h.opts.edition) });
+          return h.ok({
+            ...paged,
+            explanation: explainPackage(model, args.package, h.opts.edition, undefined, args.depth),
+          });
         });
       } catch (e) {
         return h.fail(e);

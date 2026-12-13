@@ -29,7 +29,7 @@ export class GraphIndex {
    * Up to `max` shortest dependency paths from any importer to `targetId`, as arrays of ids
    * ("<importer>:." first). BFS over reverse edges, bounded by `maxVisited` to stay fast on huge graphs.
    */
-  pathsTo(targetId: string, max = 5, maxVisited = 50_000): string[][] {
+  pathsTo(targetId: string, max = 5, maxVisited = 50_000, maxDepth = Number.POSITIVE_INFINITY): string[][] {
     const results: string[][] = [];
     const queue: string[][] = [[targetId]];
     const seenDepth = new Map<string, number>([[targetId, 0]]);
@@ -42,6 +42,7 @@ export class GraphIndex {
         results.push(path);
         continue;
       }
+      if (path.length > maxDepth) continue;
       for (const e of this.in.get(head) ?? []) {
         if (path.includes(e.from)) continue;
         const d = path.length;

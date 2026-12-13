@@ -5,7 +5,14 @@ All notable changes to NgLaunch are documented here. The format follows
 [Semantic Versioning](https://semver.org/). JSON report contracts are versioned separately by
 `schemaVersion` (see `schemas/`).
 
-## [1.0.1] - Candidate
+## [1.0.2] - 2026-12-12
+
+- Check file references in named Angular and Nx build configurations (NGL-G009).
+- Flag missing default configurations (NGL-G012), including inherited Nx target defaults.
+- Compare an optional Angular `target` in `check_compatibility` and limit dependency paths with `depth` in `analyze_dependencies`.
+- Keep existing report schema versions and default calls compatible.
+
+## [1.0.1] - 2026-12-12
 
 - Restore the complete BSD-2-Clause notice for `@yarnpkg/parsers` 3.1.0. Users keeping 1.0.0 can save [the supplemental notice](NOTICE-1.0.0.md) alongside that version.
 - Reject sensitive inputs, hard-linked inputs, parent traversal and linked output directories. Use a direct local output path. Output files are private by default where supported.

@@ -48,7 +48,7 @@ See the [quickstart](docs/quickstart.md) to build a tarball for offline installa
 Example output (real, from [`fixtures/synthetic/nx-monorepo`](fixtures/synthetic/nx-monorepo)):
 
 ```text
-NgLaunch Community 1.0.1 · doctor
+NgLaunch Community 1.0.2 · doctor
 Workspace: nx-integrated, npm-workspaces · package manager npm · 3 project(s)
 Versions: Angular 19.2.14 (resolved) · Nx 20.8.2 (resolved)
 
@@ -69,7 +69,7 @@ This repository contains the MIT-licensed Community edition. Pro is developed se
 
 | Capability                                                              | Community (`nglaunch`, MIT) | Pro (`nglaunch-pro`, commercial)                                          |
 | ----------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- |
-| Workspace inventory, compatibility, dependency and configuration checks | ✓ (32 rules)                | ✓ (41 rules)                                                              |
+| Workspace inventory, compatibility, dependency and configuration checks | ✓ (33 rules)                | ✓ (42 rules)                                                              |
 | Explain why a package is installed                                      | 1 path                      | up to 5 paths                                                             |
 | Import npm/pnpm/Yarn audit JSON and correlate with the lockfile         | ✓                           | ✓ + root causes and remediation candidates checked against your framework |
 | Staged Angular/Nx migration plan (`migrate`)                            |                             | ✓                                                                         |

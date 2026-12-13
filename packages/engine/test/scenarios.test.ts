@@ -349,3 +349,84 @@ describe('audit, explain', () => {
     }
   });
 });
+
+describe('named build configurations', () => {
+  const app = (build: object) =>
+    ws({
+      'package.json': { name: 'demo' },
+      'angular.json': { version: 1, projects: { demo: { root: '', architect: { build } } } },
+      'tsconfig.json': {},
+    });
+  it('flags missing defaults independently of base options and reports the source pointer', async () => {
+    const { result } = await run(app({ defaultConfiguration: 'broken', configurations: { production: {} } }));
+    const found = result.findings.find((f) => f.ruleId === 'NGL-G012');
+    expect(found?.evidence[0]?.pointer).toBe('/projects/demo/architect/build/defaultConfiguration');
+    expect(found?.message).toContain('broken');
+  });
+  it('distinguishes missing files in two named variants and retains base checks', async () => {
+    const { result, ids } = await run(
+      app({
+        options: { tsConfig: 'missing.json' },
+        defaultConfiguration: 'production',
+        configurations: { production: { tsConfig: 'missing.json' }, 'ci/a~b': { tsConfig: 'missing.json' } },
+      }),
+    );
+    expect(ids.has('NGL-G012')).toBe(false);
+    const paths = result.findings.filter((f) => f.ruleId === 'NGL-G009');
+    expect(new Set(paths.map((f) => f.fingerprint)).size).toBe(3);
+    expect(paths.map((f) => f.evidence[0]?.pointer)).toContain(
+      '/projects/demo/architect/build/configurations/ci~1a~0b/tsConfig',
+    );
+  });
+  it('accepts valid options and skips unresolved dynamic paths', async () => {
+    const { ids } = await run(
+      app({
+        options: { tsConfig: 'tsconfig.json' },
+        defaultConfiguration: 'qa,production',
+        configurations: {
+          qa: { main: '{dynamic}/index.ts' },
+          production: { tsConfig: '{workspaceRoot}/tsconfig.json' },
+        },
+      }),
+    );
+    expect([...ids]).not.toContain('NGL-G009');
+    expect([...ids]).not.toContain('NGL-G012');
+  });
+  it('reads Nx paths and honors inherited defaults without leaking unrelated projects', async () => {
+    const dir = ws({
+      'apps/different/project.json': { name: 'different', targets: {} },
+      'package.json': { name: 'demo' },
+      'nx.json': { targetDefaults: { build: { configurations: { production: {} } } } },
+      'apps/test/project.json': {
+        name: 'test',
+        targets: {
+          build: {
+            defaultConfiguration: 'production',
+            configurations: { custom: { tsConfig: '{projectRoot}/tsconfig.missing.json' } },
+          },
+        },
+      },
+    });
+    const { result, ids } = await run(dir);
+    expect(ids.has('NGL-G012')).toBe(false);
+    expect(result.findings.find((f) => f.ruleId === 'NGL-G009')?.evidence[0]?.pointer).toBe(
+      '/targets/build/configurations/custom/tsConfig',
+    );
+    expect((await run(dir, { projects: ['different'] })).ids.has('NGL-G009')).toBe(false);
+  });
+  it('checks Nx package-based targets, including variants without options', async () => {
+    const { ids } = await run(
+      ws({
+        'nx.json': {},
+        'package.json': {
+          name: 'pkg',
+          nx: {
+            targets: { build: { defaultConfiguration: 'ci', configurations: { qa: { main: 'absent.ts' } } } },
+          },
+        },
+      }),
+    );
+    expect(ids.has('NGL-G012')).toBe(true);
+    expect(ids.has('NGL-G009')).toBe(true);
+  });
+});

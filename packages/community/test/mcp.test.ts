@@ -32,6 +32,51 @@ describe('community MCP server over stdio', () => {
     }
   });
 
+  it('compares a target by minor range without rewriting current findings', async () => {
+    const call = async (args: Record<string, unknown>) =>
+      structured(await s.client.callTool({ name: 'check_compatibility', arguments: args }));
+    const current = await call({});
+    expect(current.target).toBeUndefined();
+    const major = await call({ target: 20 });
+    expect(major.findings).toEqual(current.findings);
+    expect(major.target).toMatchObject({
+      angular: '20',
+      coverage: 'listed',
+      requirements: expect.arrayContaining([
+        expect.objectContaining({ typescript: expect.objectContaining({ status: 'incompatible' }) }),
+      ]),
+    });
+    expect((await call({ target: '17.3.0' })).target).toMatchObject({
+      requirements: [{ typescript: { status: 'compatible' } }],
+    });
+    expect((await call({ target: 'angular@20.2' })).target).toEqual((await call({ target: '20.2' })).target);
+    expect((await call({ target: '99.2' })).target).toMatchObject({ coverage: 'unknown', requirements: [] });
+    expect(
+      (await s.client.callTool({ name: 'check_compatibility', arguments: { target: 'next' } })).isError,
+    ).toBe(true);
+  });
+
+  it('bounds path traversal from the importer and rejects meaningless depths', async () => {
+    const call = (args: Record<string, unknown>) =>
+      s.client.callTool({ name: 'analyze_dependencies', arguments: args });
+    const paths = async (depth: number) =>
+      (
+        structured(await call({ package: 'tslib', depth })).explanation as {
+          instances: { totalPaths: number }[];
+        }
+      ).instances[0]?.totalPaths;
+    expect(await paths(1)).toBe(1);
+    expect(await paths(2)).toBeGreaterThan(1);
+    for (const args of [
+      { depth: 2 },
+      { package: 'tslib', depth: 0 },
+      { package: 'tslib', depth: 51 },
+      { package: 'tslib', depth: 1.5 },
+    ]) {
+      expect((await call(args)).isError).toBe(true);
+    }
+  });
+
   it('workspace_health returns structured, paginated findings that match the CLI', async () => {
     const r = await s.client.callTool({ name: 'workspace_health', arguments: { pageSize: 2 } });
     expect(r.isError).toBeFalsy();
