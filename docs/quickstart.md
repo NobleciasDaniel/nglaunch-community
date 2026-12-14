@@ -19,7 +19,7 @@ To create a portable package, clone the [Community repository](https://github.co
 npm ci --ignore-scripts
 npm run build
 npm run smoke
-npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.2.tgz
+npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.2.0.tgz
 nglaunch --version
 ```
 

@@ -206,7 +206,68 @@ export const ScanSummary = z.object({
   status: CheckStatus,
 });
 
+const ObservationKey = {
+  ruleId: z.string().regex(/^NGL-O\d{3}$/),
+  project: z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[a-zA-Z0-9@][a-zA-Z0-9._@-]*(?:\/[a-zA-Z0-9][a-zA-Z0-9._-]*)*$/),
+};
+const ObservationContext = {
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  revision: z
+    .string()
+    .regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i)
+    .refine((s) => !/^0+$/.test(s)),
+  executionId: z
+    .string()
+    .min(1)
+    .max(120)
+    .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/),
+};
+export const ObservationRequirements = z.strictObject({
+  ...ObservationContext,
+  checks: z
+    .array(
+      z.strictObject({
+        ...ObservationKey,
+        source: z.enum(['workspace', 'report']),
+        policy: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .min(1)
+    .max(64),
+});
+export type ObservationRequirements = z.infer<typeof ObservationRequirements>;
+export const ObservationReport = z.strictObject({
+  ...ObservationContext,
+  observations: z
+    .array(
+      z.strictObject({ ...ObservationKey, complete: z.boolean(), data: z.record(z.string(), z.unknown()) }),
+    )
+    .max(128),
+});
+export type ObservationReport = z.infer<typeof ObservationReport>;
+export const ObservationAssessment = z.object({
+  ...ObservationContext,
+  checks: z
+    .array(
+      z.object({
+        ...ObservationKey,
+        source: z.enum(['workspace', 'report']),
+        status: z.enum(['risk', 'pass', 'unknown']),
+        fingerprint: z.string().regex(/^[a-f0-9]{16}$/),
+        detail: z.string().max(500),
+        guidance: z.string().max(500),
+        limitation: z.string().max(500),
+      }),
+    )
+    .max(64),
+});
+export type ObservationAssessment = z.infer<typeof ObservationAssessment>;
 export const ScanResult = z.object({
+  observations: ObservationAssessment.optional(),
   schemaVersion: z.literal(SCHEMA_VERSION),
   reportType: z.literal('scan'),
   tool: ToolInfo,
@@ -418,6 +479,10 @@ export const ComparisonReport = z.object({
 export type ComparisonReport = z.infer<typeof ComparisonReport>;
 
 export const Baseline = z.object({
+  observationScope: z
+    .array(z.string().regex(/^[a-f0-9]{16}$/))
+    .max(64)
+    .optional(),
   schemaVersion: z.literal(SCHEMA_VERSION),
   reportType: z.literal('baseline'),
   tool: ToolInfo,
@@ -548,6 +613,10 @@ const EvidenceAssessment = z.object({
 export type EvidenceAssessment = z.infer<typeof EvidenceAssessment>;
 
 export const ValidationResult = z.object({
+  observations: ObservationAssessment.optional(),
+  unverified: z
+    .array(z.object({ fingerprint: z.string(), ruleId: z.string(), title: z.string() }))
+    .optional(),
   schemaVersion: z.literal(SCHEMA_VERSION),
   reportType: z.literal('validation'),
   tool: ToolInfo,
@@ -574,6 +643,9 @@ export const ValidationResult = z.object({
 export type ValidationResult = z.infer<typeof ValidationResult>;
 
 export const CONTRACTS = {
+  ObservationRequirements,
+  ObservationReport,
+  ObservationAssessment,
   WorkspaceSnapshot,
   DependencyGraph,
   Finding,

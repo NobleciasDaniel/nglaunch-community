@@ -20,6 +20,15 @@ if (existsSync(join(ROOT, 'dist/community/studio.html')) || community.includes('
 const hasPro = existsSync(join(ROOT, 'dist/pro/bin/nglaunch-pro.mjs'));
 const pro = hasPro ? readFileSync(join(ROOT, 'dist/pro/bin/nglaunch-pro.mjs'), 'utf8') : undefined;
 const PRO_ONLY = [
+  'NGL-O001',
+  'NGL-O005',
+  'NGL-O006',
+  'NGL-O007',
+  'NGL-O016',
+  'NGL-O018',
+  'NGL-O020',
+  'NGL-O027',
+  'NGL-O028',
   'NGL-M001',
   'NGL-M002',
   'NGL-M003',
@@ -51,6 +60,14 @@ for (const s of PRO_ONLY) {
   if (pro !== undefined && !pro.includes(s)) problems.push(`Pro identifier "${s}" missing from Pro bundle`);
 }
 for (const s of [
+  'NGL-O004',
+  'NGL-O010',
+  'NGL-O011',
+  'NGL-O012',
+  'NGL-O013',
+  'NGL-O014',
+  'NGL-O023',
+  'NGL-O025',
   'workspace_health',
   'check_compatibility',
   'configuration_health',

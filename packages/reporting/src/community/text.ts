@@ -114,6 +114,7 @@ export function renderScanText(r: ScanResult, o: TextOptions = DEFAULT_TEXT_OPTI
   }
   const active = r.findings.filter((f) => !f.suppressed);
   lines.push(...findingsBlock(st, o.verbose ? r.findings : active, o));
+  if (!o.quiet && r.observations) lines.push(...renderObservations(r.observations));
   const incomplete = r.coverage.filter((c) => ['partial', 'unknown', 'fail'].includes(c.status));
   if (incomplete.length && !o.quiet) {
     lines.push(st.yellow('Coverage limits:'));
@@ -185,6 +186,13 @@ export function renderScanMarkdown(
     out.push(`_${active.length - o.maxFindings} more finding(s) omitted; see JSON output._`, '');
   out.push('## Coverage', '', '| Analysis | Status | Detail |', '|---|---|---|');
   for (const c of r.coverage) out.push(`| ${md(c.analysis)} | ${c.status} | ${md(c.detail)} |`);
+  if (r.observations)
+    out.push(
+      '',
+      '## Observation checks',
+      '',
+      ...renderObservations(r.observations).map((line) => '- ' + md(line)),
+    );
   if (r.errors.length) {
     out.push('', '## Errors', '');
     for (const e of r.errors)
@@ -388,6 +396,16 @@ export function renderImpactText(r: ImpactReport, color = false): string {
   return `${lines.join('\n')}\n`;
 }
 
+function renderObservations(report: NonNullable<ScanResult['observations']>): string[] {
+  return [
+    `Observation checks · ${clean(report.executionId)} · ${clean(report.revision)}`,
+    ...report.checks.map(
+      (row) =>
+        `  ${clean(row.ruleId)} / ${clean(row.project)} [${row.source}] ${row.status}: ${clean(row.detail)}`,
+    ),
+    'Report facts are producer supplied. No project tasks were executed.',
+  ];
+}
 export function renderValidationText(v: ValidationResult, o: TextOptions = DEFAULT_TEXT_OPTIONS): string {
   const st = createStyle(o.color);
   const lines = [
@@ -398,6 +416,9 @@ export function renderValidationText(v: ValidationResult, o: TextOptions = DEFAU
     '',
   ];
   lines.push(...findingsBlock(st, v.newFindings, o));
+  if (v.observations) lines.push(...renderObservations(v.observations));
+  for (const item of v.unverified ?? [])
+    lines.push(`Unverified: ${clean(item.ruleId)} · ${clean(item.title)}`);
   for (const e of v.externalEvidence)
     lines.push(`Evidence ${clean(e.path)} (${e.kind}): ${e.status} — ${clean(e.detail)}`);
   if (v.evidenceAssessment) {

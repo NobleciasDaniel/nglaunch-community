@@ -1,0 +1,231 @@
+{
+  "NGL-O004": {
+    "policy": {
+      "reserved": ["/media/"]
+    },
+    "before": {
+      "media": "/media/",
+      "mapping": "literal"
+    },
+    "after": {
+      "media": "/static-assets/",
+      "mapping": "literal"
+    }
+  },
+  "NGL-O010": {
+    "policy": {
+      "ownership": "each-package"
+    },
+    "before": {
+      "packages": [
+        {
+          "root": "packages/panel",
+          "runtime": [],
+          "development": []
+        },
+        {
+          "root": "packages/cart",
+          "runtime": [],
+          "development": []
+        }
+      ],
+      "imports": [
+        {
+          "owner": "packages/panel",
+          "name": "clsx",
+          "scope": "runtime"
+        },
+        {
+          "owner": "packages/cart",
+          "name": "clsx",
+          "scope": "runtime"
+        }
+      ]
+    },
+    "after": {
+      "packages": [
+        {
+          "root": "packages/panel",
+          "runtime": ["clsx"],
+          "development": []
+        },
+        {
+          "root": "packages/cart",
+          "runtime": ["clsx"],
+          "development": []
+        }
+      ],
+      "imports": [
+        {
+          "owner": "packages/panel",
+          "name": "clsx",
+          "scope": "runtime"
+        },
+        {
+          "owner": "packages/cart",
+          "name": "clsx",
+          "scope": "runtime"
+        }
+      ]
+    }
+  },
+  "NGL-O011": {
+    "policy": {
+      "pkg": "@rollup/rollup-linux-x64-gnu",
+      "version": "4.30.0",
+      "os": "linux",
+      "cpu": "x64",
+      "libc": "gnu"
+    },
+    "before": {
+      "format": "npm-v3",
+      "optional": ["@rollup/rollup-linux-x64-gnu", "@rollup/rollup-darwin-arm64"],
+      "entries": []
+    },
+    "after": {
+      "format": "npm-v3",
+      "optional": ["@rollup/rollup-linux-x64-gnu", "@rollup/rollup-darwin-arm64"],
+      "entries": [
+        {
+          "pkg": "@rollup/rollup-linux-x64-gnu",
+          "version": "4.30.0",
+          "os": "linux",
+          "cpu": "x64",
+          "libc": "gnu"
+        }
+      ]
+    }
+  },
+  "NGL-O012": {
+    "policy": {
+      "owner": "apps/tienda",
+      "dependency": "@angular/core",
+      "scope": "local",
+      "requireLookup": false
+    },
+    "before": {
+      "lookup": "unobserved",
+      "effectiveRoot": "root",
+      "manifests": [
+        {
+          "root": "root",
+          "packages": []
+        },
+        {
+          "root": "apps/tienda",
+          "packages": ["@angular/core", "rxjs"]
+        }
+      ]
+    },
+    "after": {
+      "lookup": "unobserved",
+      "effectiveRoot": "apps/tienda",
+      "manifests": [
+        {
+          "root": "root",
+          "packages": []
+        },
+        {
+          "root": "apps/tienda",
+          "packages": ["@angular/core", "rxjs"]
+        }
+      ]
+    }
+  },
+  "NGL-O013": {
+    "policy": {
+      "name": "ofertas"
+    },
+    "before": {
+      "source": "resolved",
+      "entries": [
+        {
+          "name": "ofertas",
+          "root": "apps/ofertas",
+          "included": true
+        },
+        {
+          "name": "ofertas",
+          "root": "apps/ofertas/.next",
+          "included": true
+        },
+        {
+          "name": "ofertas",
+          "root": "apps/ofertas/.next/types",
+          "included": true
+        },
+        {
+          "name": "ofertas",
+          "root": "dist/production/apps/ofertas",
+          "included": true
+        }
+      ]
+    },
+    "after": {
+      "source": "resolved",
+      "entries": [
+        {
+          "name": "ofertas",
+          "root": "apps/ofertas",
+          "included": true
+        }
+      ]
+    }
+  },
+  "NGL-O014": {
+    "policy": {
+      "pkg": "@tienda/plugin",
+      "subpath": "extra"
+    },
+    "before": {
+      "pkg": "@tienda/plugin",
+      "mode": "exact",
+      "exports": [],
+      "files": ["extra"]
+    },
+    "after": {
+      "pkg": "@tienda/plugin",
+      "mode": "exact",
+      "exports": ["extra"],
+      "files": ["extra"]
+    }
+  },
+  "NGL-O023": {
+    "policy": {
+      "tool": "jest",
+      "major": 29
+    },
+    "before": {
+      "layer": "final-argv",
+      "version": "29.7.0",
+      "flags": ["ci", "codeCoverage"]
+    },
+    "after": {
+      "layer": "final-argv",
+      "version": "29.7.0",
+      "flags": ["ci", "coverage"]
+    }
+  },
+  "NGL-O025": {
+    "policy": {
+      "declared": "yarn",
+      "version": "4.2.2",
+      "root": "root",
+      "requireLookup": false
+    },
+    "before": {
+      "manager": "npm",
+      "version": "10.9.0",
+      "root": "root",
+      "origin": "reported",
+      "lookup": "unobserved"
+    },
+    "after": {
+      "manager": "yarn",
+      "version": "4.2.2",
+      "root": "root",
+      "origin": "reported",
+      "lookup": "unobserved"
+    }
+  }
+}

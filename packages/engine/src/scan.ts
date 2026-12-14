@@ -2,6 +2,7 @@ import { buildWorkspaceModel, type WorkspaceModel } from '@nglaunch/adapters';
 import {
   type Capability,
   type CheckStatus,
+  canonicalJson,
   type Edition,
   ExpiryDate,
   type FileSource,
@@ -22,15 +23,18 @@ import {
 } from '@nglaunch/core';
 import { ruleData, ruleDataAgeDays, ruleDataSources } from '@nglaunch/rule-data';
 import { type AnalysisContext, createContext } from './context.js';
+import { assessObservations, isObservationRule, type ObservationInputs } from './observations.js';
 import { compatibilityRules } from './rules/compatibility.js';
 import { configurationRules } from './rules/configuration.js';
 import { dependencyRules } from './rules/dependencies.js';
+import { sharedObservations } from './rules/observations.js';
 import { workspaceRules } from './rules/workspace.js';
 
 export type Rule = RuleDefinition<AnalysisContext>;
 export type Category = Finding['category'];
 
 export const communityRules: Rule[] = [
+  ...sharedObservations,
   ...workspaceRules,
   ...compatibilityRules,
   ...dependencyRules,
@@ -103,6 +107,7 @@ export async function loadConfig(source: FileSource): Promise<NgLaunchConfig | u
 }
 
 export interface ScanOptions {
+  observations?: ObservationInputs;
   source: FileSource;
   edition: Edition;
   command: string;
@@ -185,7 +190,12 @@ export async function scan(opts: ScanOptions): Promise<ScanOutput> {
 
   const config = opts.noConfig ? undefined : await loadConfig(opts.source);
   const categories = opts.categories ?? COMMAND_CATEGORIES.doctor!;
-  const registry = registryFor(opts.edition, opts.extraRules);
+  const candidates = registryFor(opts.edition, opts.extraRules).list();
+  // Optional rules do not change the coverage of users who never request them.
+  const required = new Set(opts.observations?.requirements.checks.map((c) => c.ruleId));
+  const registry = new RuleRegistry<AnalysisContext>().registerAll(
+    candidates.filter((r) => !isObservationRule(r) || required.has(r.id)),
+  );
   const disabled = new Set<string>();
   const severityOverrides: Record<string, Severity> = {};
   for (const r of registry.list()) if (!categories.includes(r.category)) disabled.add(r.id);
@@ -193,6 +203,8 @@ export async function scan(opts: ScanOptions): Promise<ScanOutput> {
     if (v.enabled === false) disabled.add(id);
     if (v.severity) severityOverrides[id] = v.severity;
   }
+  if (opts.observations)
+    ctx.observations = await assessObservations(ctx, opts.observations, candidates, disabled);
   const runCfg: RuleRunConfig = {
     disabled,
     severityOverrides,
@@ -212,6 +224,11 @@ export async function scan(opts: ScanOptions): Promise<ScanOutput> {
   ];
   const coverage: Capability[] = [
     ...model.snapshot.coverage,
+    ...(ctx.observations?.checks ?? []).map((row) => ({
+      analysis: 'observation:' + row.ruleId + ':' + row.fingerprint,
+      status: row.status === 'unknown' ? ('unknown' as const) : ('pass' as const),
+      detail: row.detail,
+    })),
     ...categories.map((c) => {
       const rules = registry.list().filter((r) => r.category === c);
       const failed = outcome.failed.filter((f) => rules.some((r) => r.id === f.rule));
@@ -233,6 +250,8 @@ export async function scan(opts: ScanOptions): Promise<ScanOutput> {
     });
   }
   const requested = categories.map((c) => `rules:${c}`);
+  if (ctx.observations)
+    requested.push(...ctx.observations.checks.map((r) => 'observation:' + r.ruleId + ':' + r.fingerprint));
   const scanFingerprint = sha256Hex(
     [
       model.snapshot.inputFingerprint,
@@ -241,12 +260,14 @@ export async function scan(opts: ScanOptions): Promise<ScanOutput> {
       opts.edition,
       categories.join(','),
       (opts.projects ?? []).join(','),
+      ...(ctx.observations ? [sha256Hex(canonicalJson([opts.observations, ctx.observations]))] : []),
     ].join('|'),
   ).slice(0, 16);
 
   const result: ScanResult = {
     schemaVersion: SCHEMA_VERSION,
     reportType: 'scan',
+    ...(ctx.observations ? { observations: ctx.observations } : {}),
     tool: { name: 'nglaunch', version: TOOL_VERSION, edition: opts.edition },
     ruleData: {
       revision: ruleData.revision,

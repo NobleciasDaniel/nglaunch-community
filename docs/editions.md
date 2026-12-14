@@ -8,7 +8,7 @@ The public repository builds Community. Pro is distributed separately.
 | Package                      | [`@nglaunch/cli`](https://www.npmjs.com/package/@nglaunch/cli)          | `@nglaunch/pro` (private tarball, never on a public registry)                                    |
 | License                      | MIT                                                                     | Commercial (honor system, no keys, no DRM, no telemetry)                                         |
 | Commands                     | doctor, compatibility, dependencies, config, audit, explain, rules, mcp | all Community commands + migrate, compare, impact, baseline create, validate, ci, report, studio |
-| Rules                        | 33                                                                      | 42 (adds G010, G011, M001–M006, A003)                                                            |
+| Rules                        | 41                                                                      | 59 (adds G010, G011, M001–M006, A003 and nine observation rules)                                 |
 | Dependency path explanations | 1 path per package instance                                             | up to 10 paths                                                                                   |
 | Audit                        | import and correlate with lockfile                                      | + root causes and remediation candidates checked against your framework (A003)                   |
 | Formats                      | terminal, Markdown, JSON                                                | + HTML, SARIF 2.1.0, agent context                                                               |

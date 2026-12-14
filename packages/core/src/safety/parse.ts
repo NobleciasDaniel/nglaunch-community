@@ -1,4 +1,4 @@
-import { type Node, type ParseError, parseTree, printParseErrorCode } from 'jsonc-parser';
+import { type Node, type ParseError, parseTree, printParseErrorCode, visit } from 'jsonc-parser';
 import { parse as parseYamlLib } from 'yaml';
 import { NgLaunchError } from '../errors.js';
 import { parseJsonSafe, sanitize } from './json.js';
@@ -56,4 +56,43 @@ export function parseYamlSafe(text: string, maxDepth = 256, label = 'input'): un
     throw new NgLaunchError('E_PARSE', `Invalid YAML in ${label}: ${(e as Error).message.split('\n')[0]}`);
   }
   return sanitize(raw, maxDepth);
+}
+
+/** Evidence is strict JSON. Refuse ambiguous keys before JSON.parse can discard them. */
+export function parseContractJson(text: string): unknown {
+  if (Buffer.byteLength(text) > 1024 * 1024)
+    throw new NgLaunchError('E_INPUT_TOO_LARGE', 'Observation documents are limited to 1 MiB each');
+  const frames: Set<string>[] = [];
+  function invalid(): never {
+    throw new NgLaunchError('E_SCHEMA', 'Invalid observation JSON or duplicate property');
+  }
+  function open() {
+    if (frames.length >= 16) throw new NgLaunchError('E_INPUT_TOO_LARGE', 'Observation depth exceeds 16');
+    frames.push(new Set());
+  }
+  function close() {
+    frames.pop();
+  }
+  const body = text.replace(/^\uFEFF/, '');
+  visit(
+    body,
+    {
+      onObjectBegin: open,
+      onArrayBegin: open,
+      onArrayEnd: close,
+      onObjectEnd: close,
+      onObjectProperty(name) {
+        const frame = frames.at(-1)!;
+        if (frame.has(name) || ['__proto__', 'prototype', 'constructor'].includes(name)) invalid();
+        frame.add(name);
+      },
+      onError: invalid,
+    },
+    { disallowComments: true, allowTrailingComma: false },
+  );
+  try {
+    return parseJsonSafe(body, 16);
+  } catch {
+    return invalid();
+  }
 }

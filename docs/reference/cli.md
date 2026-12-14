@@ -67,6 +67,9 @@ Options:
   --min-confidence <level>  ignore findings below this confidence for --fail-on (choices: "high",
                             "medium", "low", default: "medium")
   --require-complete        exit 3 when analysis coverage is incomplete
+  --requirements <file>     required observation checks, project and expected execution context
+                            (JSON)
+  --observations <file>     explicit fact report for the required checks (JSON, never executed)
   -h, --help                show help
 ```
 

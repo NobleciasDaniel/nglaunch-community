@@ -80,6 +80,11 @@ export class GraphBuilder {
 }
 
 export interface LockfileParseResult {
+  /** Explicit platform slots only. Never exposed in the serialized graph. */
+  variants?: Map<
+    string,
+    { version?: string; os?: string; cpu?: string; libc?: string; declared?: string; ambiguous?: boolean }
+  >;
   graph: DependencyGraph;
   /** Format-level peer metadata availability. */
   peerMetadata: CheckStatus;

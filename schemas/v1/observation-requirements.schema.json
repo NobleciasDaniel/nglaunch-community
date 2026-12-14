@@ -1,0 +1,71 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/observation-requirements.schema.json",
+  "title": "NgLaunch ObservationRequirements",
+  "description": "NgLaunch ObservationRequirements contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$"
+    },
+    "checks": {
+      "minItems": 1,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^NGL-O\\d{3}$"
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-zA-Z0-9@][a-zA-Z0-9._@-]*(?:\\/[a-zA-Z0-9][a-zA-Z0-9._-]*)*$"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "report"
+            ]
+          },
+          "policy": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "ruleId",
+          "project",
+          "source",
+          "policy"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "revision",
+    "executionId",
+    "checks"
+  ],
+  "additionalProperties": false
+}

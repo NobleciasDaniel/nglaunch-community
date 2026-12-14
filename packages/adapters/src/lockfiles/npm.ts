@@ -29,6 +29,7 @@ export function parseNpmLockfile(text: string, source: string, maxNodes: number)
 
 function parseV2(packages: Record<string, unknown>, g: GraphBuilder): LockfileParseResult {
   // location -> node id; also workspace links.
+  const variants: NonNullable<LockfileParseResult['variants']> = new Map();
   const locToId = new Map<string, string>();
   const linkTarget = new Map<string, string>();
   const importerLocs: string[] = [];
@@ -48,6 +49,37 @@ function parseV2(packages: Record<string, unknown>, g: GraphBuilder): LockfilePa
     if (!name || !ver) {
       g.limit(`Entry "${loc}" lacks name/version and was skipped.`);
       continue;
+    }
+    if (name === 'rollup' || name?.startsWith('@rollup/rollup-')) {
+      if (name === 'rollup') {
+        for (const [pkg, declared] of Object.entries(asStringRecord(entry.optionalDependencies))) {
+          const prev = variants.get(pkg);
+          variants.set(pkg, {
+            ...prev,
+            declared,
+            ambiguous: !!prev?.ambiguous || !!prev?.declared || loc !== 'node_modules/rollup',
+          });
+        }
+      } else {
+        const only = (value: unknown) =>
+          Array.isArray(value) && value.length === 1 ? asString(value[0]) : undefined;
+        const prev = variants.get(name);
+        const abi =
+          only(entry.libc) ??
+          (entry.libc === undefined
+            ? only(entry.os) === 'linux'
+              ? name.split('-').at(-1)
+              : 'na'
+            : undefined);
+        variants.set(name, {
+          ...prev,
+          version: ver,
+          os: only(entry.os),
+          cpu: only(entry.cpu),
+          libc: abi === 'glibc' ? 'gnu' : abi,
+          ambiguous: !!prev?.ambiguous || !!prev?.version || loc !== 'node_modules/' + name,
+        });
+      }
     }
     const meta = isRecord(entry.peerDependenciesMeta) ? entry.peerDependenciesMeta : {};
     const peerOptional = Object.entries(meta)
@@ -114,7 +146,7 @@ function parseV2(packages: Record<string, unknown>, g: GraphBuilder): LockfilePa
     const entry = packages[loc];
     if (isRecord(entry)) edgesFor(loc, entry, id, false);
   }
-  return { graph: g.build(), peerMetadata: 'pass' };
+  return { graph: g.build(), peerMetadata: 'pass', variants };
 }
 
 function parseV1(raw: Record<string, unknown>, g: GraphBuilder): LockfileParseResult {

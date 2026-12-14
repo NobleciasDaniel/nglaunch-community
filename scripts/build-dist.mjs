@@ -150,7 +150,22 @@ for (const [edition, cfg] of Object.entries(EDITIONS)) {
     } else cpSync(join(ROOT, f), join(out, f));
   }
   writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), thirdPartyNotices(result.metafile, cfg.name));
-  cpSync(join(ROOT, `packages/${edition}/README.dist.md`), join(out, 'README.md'));
+  const guide = (f) => readFileSync(join(ROOT, f), 'utf8').trim();
+  const samples = (pkg) =>
+    Object.entries(JSON.parse(guide(`packages/${pkg}/test/observation-samples.json`)))
+      .map(([ruleId, sample]) =>
+        ['### ' + ruleId, '\n```json', JSON.stringify(sample, null, 2), '```'].join('\n'),
+      )
+      .join('\n\n');
+  const manual = [
+    guide(`packages/${edition}/README.dist.md`),
+    guide('docs/guides/observations.md').replace(
+      '[sample data](../../packages/engine/test/observation-samples.json)',
+      'sample data below',
+    ),
+    samples('engine'),
+  ];
+  writeFileSync(join(out, 'README.md'), manual.join('\n\n') + '\n');
   const size = readFileSync(join(out, 'bin', `${cfg.bin}.mjs`)).length;
   console.log(`built ${cfg.name}@${VERSION} -> dist/${edition} (bin ${(size / 1024).toFixed(0)} KiB)`);
 }

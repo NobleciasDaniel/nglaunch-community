@@ -4,6 +4,8 @@ NgLaunch diagnostica espacios de trabajo Angular y Nx a partir de manifiestos, l
 configuración. El análisis funciona sin conexión y sin instalar ni ejecutar el proyecto.
 Omite rutas sensibles como `.env`. Revisa los informes antes de compartirlos.
 
+Para comparar requisitos con hechos de tu compilación, consulta la [guía de observaciones opcionales](../guides/observations.md). NgLaunch no ejecuta las tareas ni acredita la procedencia de sus informes.
+
 ## 1. Instalar
 
 Instala [Community desde npm](https://www.npmjs.com/package/@nglaunch/cli) con Node.js 22.12 o posterior.
@@ -23,7 +25,7 @@ Para crear un paquete que puedas instalar sin conexión, descarga [Community des
 npm ci --ignore-scripts
 npm run build
 npm run smoke
-npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.0.2.tgz
+npm install --global --offline --ignore-scripts ./release/nglaunch-cli-1.2.0.tgz
 nglaunch --version
 ```
 

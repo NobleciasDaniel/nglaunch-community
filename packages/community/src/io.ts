@@ -96,6 +96,7 @@ export async function readInputFile(
   cwd: string,
   p: string,
   maxBytes = 64 * 1024 * 1024,
+  directJson = false,
 ): Promise<{ text: string; mtime: Date; abs: string }> {
   if (!p || p.includes('\0')) throw new NgLaunchError('E_USAGE', 'Invalid input path');
   if (/^[\\/]{2}/.test(p)) throw new NgLaunchError('E_PATH_DENIED', 'Network input paths are unsupported');
@@ -109,6 +110,12 @@ export async function readInputFile(
     throw new NgLaunchError('E_NOT_FOUND', 'Input file not found');
   }
   assertReadablePath(resolved);
+  if (
+    directJson &&
+    (resolved !== path.join(await realpath(path.dirname(abs)), path.basename(abs)) ||
+      !/\.json$/i.test(resolved))
+  )
+    throw new NgLaunchError('E_PATH_DENIED', 'Use a regular JSON document without a symbolic link');
   const st = await stat(resolved);
   if (!st.isFile() || st.nlink !== 1)
     throw new NgLaunchError('E_USAGE', 'Input must be a single regular file');

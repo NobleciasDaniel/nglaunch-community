@@ -18,6 +18,7 @@ export interface PackageManifest {
   pnpmOverrides: Record<string, string>;
   volta: Record<string, string>;
   nx?: unknown;
+  exports?: unknown;
 }
 
 export const DEP_FIELDS = [
@@ -81,6 +82,7 @@ export function parseManifest(text: string, path: string): PackageManifest {
   if (raw.private === true) m.private = true;
   const pmField = asString(raw.packageManager);
   if (pmField) m.packageManager = pmField;
+  if (raw.exports !== undefined) m.exports = raw.exports;
   if (raw.nx !== undefined) m.nx = raw.nx;
   return m;
 }
