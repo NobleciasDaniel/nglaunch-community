@@ -3,6 +3,7 @@ import {
   type Edition,
   isValidVersion,
   minVersion,
+  type ObservationAssessment,
   rangeOf,
   satisfies,
   type VersionFact,
@@ -18,6 +19,9 @@ import semver from 'semver';
 
 export interface AnalysisContext {
   model: WorkspaceModel;
+  observations?: ObservationAssessment;
+  observationKeys?: Map<string, string>;
+  observationRows?: Map<string, number>;
   data: RuleData;
   edition: Edition;
   now: Date;

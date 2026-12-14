@@ -1,6 +1,9 @@
 {
   "schemaVersion": "1.0.0",
   "contracts": {
+    "ObservationRequirements": "observation-requirements.schema.json",
+    "ObservationReport": "observation-report.schema.json",
+    "ObservationAssessment": "observation-assessment.schema.json",
     "WorkspaceSnapshot": "workspace-snapshot.schema.json",
     "DependencyGraph": "dependency-graph.schema.json",
     "Finding": "finding.schema.json",

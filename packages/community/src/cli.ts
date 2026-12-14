@@ -29,6 +29,8 @@ import {
   COMMAND_CATEGORIES,
   explainPackage,
   explainRule,
+  loadObservations,
+  type ObservationFiles,
   type Rule,
   scan,
 } from '@nglaunch/engine';
@@ -56,7 +58,7 @@ export const PRO_ONLY_COMMANDS = [
   'studio',
 ];
 
-export interface CommonOptions {
+export interface CommonOptions extends ObservationFiles {
   workspace: string;
   format: string;
   output?: string;
@@ -216,6 +218,20 @@ export function thresholdExit(
   return { exit: evaluation.exitCode, evaluation };
 }
 
+export function observationOptions(cmd: Command): Command {
+  return cmd
+    .option(
+      '--requirements <file>',
+      'required observation checks, project and expected execution context (JSON)',
+    )
+    .option('--observations <file>', 'explicit fact report for the required checks (JSON, never executed)');
+}
+export function observationInputs(ctx: CliContext, o: ObservationFiles) {
+  return loadObservations(
+    o,
+    async (file, limit) => (await readInputFile(ctx.io.cwd, file, limit, true)).text,
+  );
+}
 export function scanCommand(
   program: Command,
   ctx: CliContext,
@@ -226,6 +242,7 @@ export function scanCommand(
   const cmd = addThresholdOptions(
     addCommonOptions(program.command(name).description(description), Object.keys(ctx.scanFormats)),
   );
+  if (name === 'doctor') observationOptions(cmd);
   cmd.action(async (o: CommonOptions) => {
     const { root, source } = await resolveSource(ctx, o);
     const now = ctx.io.now();
@@ -233,6 +250,7 @@ export function scanCommand(
       source,
       edition: ctx.edition,
       command: name,
+      observations: await observationInputs(ctx, o),
       categories,
       ...(o.project ? { projects: o.project } : {}),
       ...(o.installed ? { readInstalled: true } : {}),

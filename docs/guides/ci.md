@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install --global --ignore-scripts @nglaunch/cli@1.0.2
+      - run: npm install --global --ignore-scripts @nglaunch/cli@1.2.0
       - run: nglaunch doctor --format markdown >> "$GITHUB_STEP_SUMMARY"
       - run: nglaunch doctor --fail-on high
 ```

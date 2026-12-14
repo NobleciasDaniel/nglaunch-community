@@ -1,6 +1,6 @@
 # Rule catalog
 
-33 Community rules. Every finding carries evidence (file + JSON pointer or lockfile entry), a confidence level, the rule revision and the data sources used. Use `nglaunch explain --rule <ID>` for the same information in the terminal.
+41 Community rules. Every finding carries evidence (file + JSON pointer or lockfile entry), a confidence level, the rule revision and the data sources used. Use `nglaunch explain --rule <ID>` for the same information in the terminal.
 
 | ID | Title | Edition | Category | Default severity |
 | --- | --- | --- | --- | --- |
@@ -30,6 +30,14 @@
 | [NGL-G008](#ngl-g008) | Node.js declarations disagree | community | configuration | low |
 | [NGL-G009](#ngl-g009) | Target option references a missing file | community | configuration | high |
 | [NGL-G012](#ngl-g012) | Default target configuration is missing | community | configuration | high |
+| [NGL-O004](#ngl-o004) | Angular asset route overlaps a reserved URL prefix | community | configuration | medium |
+| [NGL-O010](#ngl-o010) | A package uses a dependency it does not declare | community | configuration | medium |
+| [NGL-O011](#ngl-o011) | Required optional package variant is missing or incompatible | community | configuration | medium |
+| [NGL-O012](#ngl-o012) | Updater scope or dependency lookup conflicts with its manifest | community | configuration | medium |
+| [NGL-O013](#ngl-o013) | The same project name resolves to multiple active roots | community | configuration | medium |
+| [NGL-O014](#ngl-o014) | Plugin secondary entry is not exported or its target is missing | community | configuration | medium |
+| [NGL-O023](#ngl-o023) | Unsupported Jest coverage argument reached the runner | community | configuration | medium |
+| [NGL-O025](#ngl-o025) | A package manager, lookup or installation phase conflicts with the requirement | community | configuration | medium |
 | [NGL-W001](#ngl-w001) | Multiple lockfiles | community | workspace | medium |
 | [NGL-W002](#ngl-w002) | Missing lockfile | community | workspace | medium |
 | [NGL-W003](#ngl-w003) | packageManager field disagrees with lockfile | community | workspace | medium |
@@ -270,6 +278,78 @@
 - **How to fix:** Use an existing configuration name, define the missing configuration or remove the default.
 - **False positives / when to ignore:** Nx plugins or external presets may supply configurations dynamically. Check the resolved Nx project before editing.
 - **Sources:** <https://angular.dev/reference/configs/workspace-config>, <https://nx.dev/docs/reference/project-configuration>
+
+## NGL-O004
+
+**Angular asset route overlaps a reserved URL prefix** · community · configuration · default severity medium · revision 1
+
+- **Why it matters:** Angular asset route overlaps a reserved URL prefix. This check only runs when explicitly required.
+- **How to fix:** Use a separate asset prefix or move the server route. Verify one request to each route.
+- **False positives / when to ignore:** Literal URL prefixes only. Supply the effective route after rewrites or configuration overrides.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O010
+
+**A package uses a dependency it does not declare** · community · configuration · default severity medium · revision 1
+
+- **Why it matters:** A package uses a dependency it does not declare. This check only runs when explicitly required.
+- **How to fix:** Declare the dependency at its consumer in the correct dependency group and test an isolated install.
+- **False positives / when to ignore:** The import inventory must come from the project. Exclude built-ins, local aliases and type-only usage. No source is read.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O011
+
+**Required optional package variant is missing or incompatible** · community · configuration · default severity medium · revision 1
+
+- **Why it matters:** Required optional package variant is missing or incompatible. This check only runs when explicitly required.
+- **How to fix:** Regenerate the lockfile in a clean install and verify the required OS, CPU and ABI in the target environment.
+- **False positives / when to ignore:** Checks explicit npm v3 targets only. Local lookup covers unambiguous Rollup variants. Not an installation test.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O012
+
+**Updater scope or dependency lookup conflicts with its manifest** · community · configuration · default severity medium · revision 2
+
+- **Why it matters:** Updater scope or dependency lookup conflicts with its manifest. This check only runs when explicitly required.
+- **How to fix:** Check the effective manifest, workspace root and updater output in the same execution.
+- **False positives / when to ignore:** The selected scope is an input. Agreement alone does not establish migration success.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O013
+
+**The same project name resolves to multiple active roots** · community · configuration · default severity medium · revision 1
+
+- **Why it matters:** The same project name resolves to multiple active roots. This check only runs when explicitly required.
+- **How to fix:** Compare the named roots with Nx discovery. Exclude generated outputs or disambiguate the names, then rebuild the graph.
+- **False positives / when to ignore:** Repeated declarations at one root are valid. Only a confirmed discovery inventory establishes which roots are active.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O014
+
+**Plugin secondary entry is not exported or its target is missing** · community · configuration · default severity medium · revision 1
+
+- **Why it matters:** Plugin secondary entry is not exported or its target is missing. This check only runs when explicitly required.
+- **How to fix:** Expose the exact subpath or point the plugin at a supported entry. Verify it from the consumer.
+- **False positives / when to ignore:** Only plain subpath exports are supported. A missing target may need a library build.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O023
+
+**Unsupported Jest coverage argument reached the runner** · community · configuration · default severity medium · revision 1
+
+- **Why it matters:** Unsupported Jest coverage argument reached the runner. This check only runs when explicitly required.
+- **How to fix:** Check the executor-to-Jest mapping and send --coverage to this Jest CLI.
+- **False positives / when to ignore:** Only final argument names for Jest 29.7.0. An Nx configuration key alone is insufficient.
+- **Sources:** NgLaunch observation contract v1
+
+## NGL-O025
+
+**A package manager, lookup or installation phase conflicts with the requirement** · community · configuration · default severity medium · revision 2
+
+- **Why it matters:** A package manager, lookup or installation phase conflicts with the requirement. This check only runs when explicitly required.
+- **How to fix:** Check the effective manager and the failed phase. Inspect accepted options before changing a declaration.
+- **False positives / when to ignore:** An inferred manager or lockfile alone cannot identify what the updater read.
+- **Sources:** NgLaunch observation contract v1
 
 ## NGL-W001
 

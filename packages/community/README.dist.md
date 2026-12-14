@@ -5,7 +5,7 @@ Offline diagnostics for Angular and Nx workspaces. NgLaunch reads manifests, loc
 If you keep an older copy of 1.0.0, retain the full BSD notice for `@yarnpkg/parsers` 3.1.0 from the bundled THIRD_PARTY_NOTICES.md with that copy.
 
 ```sh
-nglaunch doctor -w path/to/workspace          # everything
+nglaunch doctor -w path/to/workspace          # standard checks
 nglaunch compatibility                        # Angular/Node/TypeScript/RxJS/zone.js/Nx
 nglaunch dependencies --package rxjs          # peer conflicts, duplicates, why a package is installed
 nglaunch config                               # tsconfig, angular.json/project.json, Nx plugins, CI Node

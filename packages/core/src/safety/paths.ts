@@ -168,10 +168,19 @@ export function assertReadablePath(name: string): void {
 }
 
 /** Existence checks (e.g. PnP detection) deliberately do not read file contents. */
-export async function resolveReadable(root: string, rel: string): Promise<string | undefined> {
+export async function resolveReadable(
+  root: string,
+  rel: string,
+  direct = false,
+): Promise<string | undefined> {
   const normalized = normalizeRelative(rel);
   assertReadablePath(normalized);
   const resolved = await resolveContained(root, normalized);
-  if (resolved) assertReadablePath(toWorkspaceRelative(await canonicalRoot(root), resolved));
+  if (!resolved) return undefined;
+  // Compare native paths on both sides. Windows may expand a short workspace root (8.3).
+  const base = await canonicalRoot(root);
+  assertReadablePath(toWorkspaceRelative(base, resolved));
+  if (direct && resolved !== path.join(base, ...normalized.split('/')))
+    throw new NgLaunchError('E_PATH_DENIED', 'Observation files cannot be symbolic links');
   return resolved;
 }

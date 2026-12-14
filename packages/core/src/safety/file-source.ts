@@ -58,9 +58,13 @@ export class FsFileSource implements FileSource {
     this.limits = { ...DEFAULT_LIMITS, ...limits };
   }
 
-  async readText(rel: string, maxBytes = this.limits.maxFileBytes): Promise<string | undefined> {
+  async readText(
+    rel: string,
+    maxBytes = this.limits.maxFileBytes,
+    direct = false,
+  ): Promise<string | undefined> {
     const normalized = normalizeRelative(rel);
-    const real = await resolveReadable(this.root, normalized);
+    const real = await resolveReadable(this.root, normalized, direct);
     if (!real) return undefined;
     const before = await lstat(real);
     if (!before.isFile()) return undefined;

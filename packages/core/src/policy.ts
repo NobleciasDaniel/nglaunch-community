@@ -22,6 +22,7 @@ export interface PolicyContext {
   baselineFingerprints?: Set<string>;
   baselineStale?: boolean;
   coverageIncomplete: boolean;
+  observationGaps?: boolean;
   now: Date;
 }
 
@@ -90,6 +91,7 @@ export function evaluatePolicy(findings: Finding[], policy: Policy, pctx: Policy
     warnings.push(msg);
     if (mode === 'fail') incomplete = true;
   };
+  handle(policy.failOn.unknown, !!pctx.observationGaps, 'Required observation checks are unverified');
   handle(
     policy.failOn.unknown,
     unknownCount > 0,

@@ -5,6 +5,14 @@ All notable changes to NgLaunch are documented here. The format follows
 [Semantic Versioning](https://semver.org/). JSON report contracts are versioned separately by
 `schemaVersion` (see `schemas/`).
 
+## [Unreleased]
+
+## [1.2.0] - 2026-12-14
+
+- Community can compare declared scope with an updater response and an installed dependency tree. Separate temporary package installation failures from application manager declarations.
+- Pro adds nine optional report checks, including application builder transitions with fresh build results and cache transfer budgets with verified delivery receipts. Studio shows observations and baseline comparisons preserve unverified findings.
+- Add optional requirements and observation reports to doctor and workspace or configuration MCP scans. Eight shared checks compare declared scope with local metadata or independently supplied facts. Missing and incompatible results remain inconclusive.
+
 ## [1.1.0] - 2026-12-14
 
 - Reject invalid calendar dates and non-string expiry values. Dated exceptions remain valid through the last millisecond of the UTC day.

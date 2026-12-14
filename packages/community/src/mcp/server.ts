@@ -6,6 +6,7 @@ import {
   FsFileSource,
   isNgLaunchError,
   NgLaunchError,
+  ObservationAssessment,
   publicText,
   reportJson,
   type ScanResult,
@@ -19,6 +20,8 @@ import {
   createContext,
   explainPackage,
   explainRule,
+  loadObservations,
+  type ObservationFiles,
   type Rule,
   scan,
 } from '@nglaunch/engine';
@@ -39,7 +42,12 @@ export interface McpOptions {
 export interface ToolHelpers {
   opts: McpOptions;
   /** Runs (or reuses from the in-memory cache) a scan for the given categories. */
-  runScan(categories: Category[], signal: AbortSignal, projects?: string[]): Promise<ScanResult>;
+  runScan(
+    categories: Category[],
+    signal: AbortSignal,
+    projects?: string[],
+    files?: ObservationFiles,
+  ): Promise<ScanResult>;
   source(): FsFileSource;
   page(result: ScanResult, filter: FindingFilter): PagedFindings;
   guard<T>(signal: AbortSignal, fn: (signal: AbortSignal) => Promise<T>): Promise<T>;
@@ -92,6 +100,7 @@ export const CompactFinding = z.object({
 });
 
 export const PagedOutput = {
+  observations: ObservationAssessment.optional(),
   notice: z.string(),
   scanFingerprint: z.string(),
   summary: z.object({
@@ -112,6 +121,7 @@ export const PagedOutput = {
   }),
 };
 export type PagedFindings = {
+  observations?: ScanResult['observations'];
   notice: string;
   scanFingerprint: string;
   summary: { total: number; status: string; bySeverity: Record<string, number>; suppressed: number };
@@ -169,10 +179,13 @@ export function createHelpers(opts: McpOptions): ToolHelpers {
   const helpers: ToolHelpers = {
     opts,
     source,
-    async runScan(categories, signal, projects) {
+    async runScan(categories, signal, projects, files) {
+      const observations = await loadObservations(files ?? {}, (file, limit) =>
+        source().readText(file, limit, true),
+      );
       const model = await buildWorkspaceModel(source(), { signal });
       const key = `${model.snapshot.inputFingerprint}|${categories.join(',')}|${(projects ?? []).join(',')}`;
-      const hit = cache.get(key);
+      const hit = observations ? undefined : cache.get(key);
       if (hit) return hit;
       const { result } = await scan({
         source: source(),
@@ -181,10 +194,12 @@ export function createHelpers(opts: McpOptions): ToolHelpers {
         command: `mcp:${categories.join('+') || 'none'}`,
         categories,
         extraRules: opts.extraRules,
+        observations,
         redactRoot: opts.root,
         signal,
         ...(projects?.length ? { projects } : {}),
       });
+      if (observations) return result;
       if (cache.size > 32) cache.delete(cache.keys().next().value!);
       cache.set(key, result);
       return result;
@@ -204,6 +219,7 @@ export function createHelpers(opts: McpOptions): ToolHelpers {
       const response: PagedFindings = {
         notice: UNTRUSTED_NOTICE,
         scanFingerprint: result.scanFingerprint,
+        ...(result.observations ? { observations: result.observations } : {}),
         summary: result.summary,
         coverageGaps: result.coverage
           .filter((c) => ['partial', 'unknown', 'fail'].includes(c.status))
@@ -316,6 +332,18 @@ export const registerCommunityTools: ToolRegistrar = (server, h) => {
         description,
         inputSchema: z.object({
           ...FindingFilterShape,
+          requirements: z
+            .string()
+            .min(1)
+            .max(1024)
+            .optional()
+            .describe('Observation requirements JSON relative to workspace root'),
+          observations: z
+            .string()
+            .min(1)
+            .max(1024)
+            .optional()
+            .describe('Normalized observation report relative to workspace root'),
           projects: z
             .array(z.string().max(214))
             .max(50)
@@ -328,7 +356,7 @@ export const registerCommunityTools: ToolRegistrar = (server, h) => {
       async (args, ctx) => {
         try {
           return await h.guard(ctx.mcpReq.signal, async (signal) => {
-            const r = await h.runScan(categories, signal, args.projects);
+            const r = await h.runScan(categories, signal, args.projects, args);
             return h.ok(h.page(r, args));
           });
         } catch (e) {
