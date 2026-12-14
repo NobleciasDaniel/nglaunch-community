@@ -1,6 +1,10 @@
 # Known limits
 
-NgLaunch prefers saying "unknown" over guessing. Current limits of v1.0:
+NgLaunch prefers saying "unknown" over guessing. Current limits of 1.x
+
+- **Evidence scope.** A result file proves only what its producer declares. Suite checks require independent expectations and a trusted CI context. Missing or duplicate JUnit fragments remain inconclusive. No implicit screen or source coverage.
+- **Budget changes.** Pro compares declared thresholds. It does not measure build artifacts. A missing finding under partial coverage cannot certify a fix.
+- **npm aliases.** A declared alias is not a verified installation. Slot matching needs a corresponding lockfile path. Other managers can omit these paths.
 
 - **Static metadata only.** NgLaunch does not parse TypeScript source, so import-level problems (deep imports, removed APIs) are out of scope. `impact` uses declared project relationships and file ownership, plus an imported Nx graph if you provide one; it is not equivalent to `nx affected`.
 - **No registry access.** Remediation and migration candidates (newer versions of a library that might support the target Angular) cannot be verified offline and are labeled _unverified_.

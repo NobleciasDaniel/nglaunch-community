@@ -299,6 +299,209 @@
         "partial"
       ]
     },
+    "evidenceAssessment": {
+      "type": "object",
+      "properties": {
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "1.0.0"
+            },
+            "executionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "artifacts": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "project": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+                  },
+                  "suite": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "shard",
+                      "aggregate"
+                    ]
+                  },
+                  "shard": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+                  }
+                },
+                "required": [
+                  "input",
+                  "project",
+                  "suite",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "executionId",
+            "revision",
+            "artifacts"
+          ],
+          "additionalProperties": false
+        },
+        "executionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "suites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+              },
+              "requiredShards": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+                }
+              },
+              "receivedShards": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+                }
+              },
+              "missingShards": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+                }
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "project",
+              "id",
+              "requiredShards",
+              "receivedShards",
+              "missingShards",
+              "inputs",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "missing",
+                  "duplicate",
+                  "conflict",
+                  "context",
+                  "unbound",
+                  "inconclusive"
+                ]
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "executionId",
+        "revision",
+        "status",
+        "suites",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
     "externalEvidence": {
       "type": "array",
       "items": {

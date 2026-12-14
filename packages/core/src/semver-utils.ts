@@ -39,6 +39,12 @@ export function isValidVersion(v: string | undefined): v is string {
   return !!v && semver.valid(v) !== null;
 }
 
+/** npm peers exclude prereleases unless a comparator explicitly opts in for that tuple.
+ * Keep this separate from the framework compatibility matrix. */
+export function satisfiesPeer(version: string, range: string): boolean {
+  return semver.valid(version) !== null && semver.satisfies(version, range, { loose: true });
+}
+
 export function satisfies(version: string, range: string): boolean {
   if (!semver.valid(version) || !semver.validRange(range, { loose: true })) return false;
   return semver.satisfies(version, range, { includePrerelease: true, loose: true });

@@ -1,5 +1,5 @@
 import { formatPath, type GraphIndex, isKeyPackage, nameOfId, versionOfId } from '@nglaunch/adapters';
-import { type FindingDraft, type RuleDefinition, satisfies } from '@nglaunch/core';
+import { type FindingDraft, type RuleDefinition, satisfiesPeer } from '@nglaunch/core';
 import type { AnalysisContext } from '../context.js';
 
 type Rule = RuleDefinition<AnalysisContext>;
@@ -51,7 +51,7 @@ export function peerProblems(ctx: AnalysisContext): PeerProblem[] | undefined {
         out.push({ kind: 'missing', peer, range, requiredBy: node.id, visible: [], confidence });
         continue;
       }
-      if (!visible.some((v) => satisfies(v, range))) {
+      if (!visible.some((v) => satisfiesPeer(v, range))) {
         out.push({ kind: 'unmet', peer, range, requiredBy: node.id, visible: visible.sort(), confidence });
       }
     }
@@ -71,7 +71,7 @@ export const D001: Rule = {
   title: 'Unmet peer dependency',
   defaultSeverity: 'medium',
   edition: 'community',
-  revision: '1',
+  revision: '2',
   docs: {
     rationale:
       'A package declares a peer range that the version resolved for it does not satisfy; this commonly breaks Angular builds after partial upgrades.',

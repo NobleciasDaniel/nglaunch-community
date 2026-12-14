@@ -5,6 +5,14 @@ All notable changes to NgLaunch are documented here. The format follows
 [Semantic Versioning](https://semver.org/). JSON report contracts are versioned separately by
 `schemaVersion` (see `schemas/`).
 
+## [1.1.0] - 2026-12-14
+
+- Reject invalid calendar dates and non-string expiry values. Dated exceptions remain valid through the last millisecond of the UTC day.
+- Pro adds local Studio, test evidence expectations, pinning of compared revisions, historical dependency impact and budget changes. Pro respects explicit configuration bypass across scans and comparisons.
+
+- Check both paths of static Angular and Nx file replacements and preserve their configuration pointers.
+- Apply normal prerelease matching to resolved peer dependencies. Explain npm alias declarations and corroborated lockfile slots.
+
 ## [1.0.2] - 2026-12-12
 
 - Check file references in named Angular and Nx build configurations (NGL-G009).

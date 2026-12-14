@@ -5,16 +5,18 @@ Every JSON report carries `schemaVersion` (currently `1.0.0`) and `reportType`. 
 both packages under `schemas/`. CI fails if they drift (`npm run schemas:check`), and tests validate
 real CLI output against them.
 
-| reportType       | Produced by                                                           | Schema                          |
-| ---------------- | --------------------------------------------------------------------- | ------------------------------- |
-| `scan`           | `doctor`, `compatibility`, `dependencies`, `config` (`--format json`) | `scan-result.schema.json`       |
-| `audit`          | `audit --format json`                                                 | `audit-report.schema.json`      |
-| `migration-plan` | `migrate --format json` (Pro)                                         | `migration-plan.schema.json`    |
-| `comparison`     | `compare --format json` (Pro)                                         | `comparison-report.schema.json` |
-| `impact`         | `impact --format json` (Pro)                                          | `impact-report.schema.json`     |
-| `baseline`       | `baseline create` (Pro)                                               | `baseline.schema.json`          |
-| `validation`     | `validate --format json` (Pro)                                        | `validation-result.schema.json` |
-| policy (input)   | `--policy` files                                                      | `policy.schema.json`            |
+| reportType                | Produced by                                                           | Schema                              |
+| ------------------------- | --------------------------------------------------------------------- | ----------------------------------- |
+| `scan`                    | `doctor`, `compatibility`, `dependencies`, `config` (`--format json`) | `scan-result.schema.json`           |
+| `audit`                   | `audit --format json`                                                 | `audit-report.schema.json`          |
+| `migration-plan`          | `migrate --format json` (Pro)                                         | `migration-plan.schema.json`        |
+| `comparison`              | `compare --format json` (Pro)                                         | `comparison-report.schema.json`     |
+| `impact`                  | `impact --format json` (Pro)                                          | `impact-report.schema.json`         |
+| `baseline`                | `baseline create` (Pro)                                               | `baseline.schema.json`              |
+| `validation`              | `validate --format json` (Pro)                                        | `validation-result.schema.json`     |
+| test expectations (input) | required suites and shards                                            | `evidence-expectations.schema.json` |
+| CI provenance (input)     | artifact indexes and run context                                      | `evidence-provenance.schema.json`   |
+| policy (input)            | `--policy` files                                                      | `policy.schema.json`                |
 
 Building blocks: `finding.schema.json`, `evidence.schema.json`, `workspace-snapshot.schema.json`,
 `dependency-graph.schema.json`.
@@ -25,6 +27,8 @@ Building blocks: `finding.schema.json`, `evidence.schema.json`, `workspace-snaps
 - Removing or changing the meaning of a field bumps the schema major (`2.0.0`) and the schema directory (`schemas/v2`).
 - Baselines with a different schema major are rejected with exit 2 and a clear message.
 - `fingerprint` (16 hex chars) is stable across runs for the same rule, identity and workspace-relative location; it does not depend on timestamps, absolute paths or ordering.
+
+Version 1.1.0 adds optional `evidenceAssessment` to validation, `budgetChanges`, `rootChanges` and `requestedBaseOid` to comparison, and `graphCoverage` and `removedDependencies` to impact. An absent optional field does not prove a check passed. Aggregate counts do not include item detail. Compare both coverage values before interpreting a resolved finding.
 
 ## Other formats
 

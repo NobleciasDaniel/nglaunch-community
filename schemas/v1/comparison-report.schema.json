@@ -76,6 +76,92 @@
       ],
       "additionalProperties": false
     },
+    "requestedBaseOid": {
+      "type": "string"
+    },
+    "rootChanges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "budgetChanges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "configuration": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "threshold": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "beforePointer": {
+            "type": "string"
+          },
+          "afterPointer": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "increased",
+              "decreased",
+              "changed"
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "path",
+          "target",
+          "type",
+          "threshold",
+          "change"
+        ],
+        "additionalProperties": false
+      }
+    },
     "newFindings": {
       "type": "array",
       "items": {

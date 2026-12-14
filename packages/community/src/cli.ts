@@ -45,7 +45,16 @@ import {
 import { Command, CommanderError, Option } from 'commander';
 import { type Io, readInputFile, writeOutputFile } from './io.js';
 
-export const PRO_ONLY_COMMANDS = ['migrate', 'compare', 'impact', 'validate', 'baseline', 'ci', 'report'];
+export const PRO_ONLY_COMMANDS = [
+  'migrate',
+  'compare',
+  'impact',
+  'validate',
+  'baseline',
+  'ci',
+  'report',
+  'studio',
+];
 
 export interface CommonOptions {
   workspace: string;

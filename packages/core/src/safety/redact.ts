@@ -1,63 +1,10 @@
 import os from 'node:os';
+import { type RedactOptions, redactText } from './redact-text.js';
 
-const PATTERNS: [RegExp, string][] = [
-  // Private key blocks
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED:private-key]'],
-  // Credentials embedded in URLs: scheme://user:pass@host or scheme://token@host
-  [/([a-z][a-z0-9+.-]{0,31}:\/\/)[^\s/@:'"]+(:[^\s/@'"]*)?@/gi, '$1[REDACTED]@'],
-  // npm, GitHub, GitLab, Slack, AWS, Google, Stripe style tokens
-  [/\bnpm_[A-Za-z0-9]{36}\b/g, '[REDACTED:npm-token]'],
-  [/\b(gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})\b/g, '[REDACTED:github-token]'],
-  [/\bglpat-[A-Za-z0-9_-]{20,}\b/g, '[REDACTED:gitlab-token]'],
-  [/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, '[REDACTED:slack-token]'],
-  [/\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, '[REDACTED:aws-key]'],
-  [/\bAIza[0-9A-Za-z_-]{35}\b/g, '[REDACTED:google-key]'],
-  [/\b(sk|rk)_(live|test)_[0-9a-zA-Z]{16,}\b/g, '[REDACTED:stripe-key]'],
-  [/\bsk-[A-Za-z0-9_-]{20,}\b/g, '[REDACTED:api-key]'],
-  [/\b(Bearer|Basic)[ \t]+[A-Za-z0-9+._~/-]{6,}=*/gi, '$1 [REDACTED]'],
-  [/\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[a-z]{2,24}\b/gi, '[REDACTED:email]'],
-  // JWT
-  [/\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED:jwt]'],
-  // key=value / "key": "value" secrets
-  [
-    /((?:_?auth(?:Token)?|token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|client[_-]?secret|npmAuthToken)["']?\s*[:=]\s*["']?)([^\s"',}]{4,})/gi,
-    '$1[REDACTED]',
-  ],
-];
-
-export interface RedactOptions {
-  workspaceRoot?: string;
-  homeDir?: string;
-}
-
-/**
- * Redacts credentials, token-like strings and machine-specific absolute paths. Idempotent.
- * Applied to every excerpt, error message and log line that may contain customer data.
- */
+export type { RedactOptions } from './redact-text.js';
 export function redact(input: string, opts: RedactOptions = {}): string {
-  let out = input;
-  for (const [re, rep] of PATTERNS) out = out.replace(re, rep);
-  const root = opts.workspaceRoot;
-  if (root && root.length > 1) {
-    out = splitReplace(out, root, '<workspace>');
-    out = splitReplace(out, root.replace(/\\/g, '/'), '<workspace>');
-  }
-  const home = opts.homeDir ?? safeHome();
-  if (home && home.length > 1) {
-    out = splitReplace(out, home, '<home>');
-    out = splitReplace(out, home.replace(/\\/g, '/'), '<home>');
-  }
-  out = out
-    .replace(/\/(?:Users|home)\/[^/\s"'<>]+/g, '<home>')
-    .replace(/[A-Za-z]:\\Users\\[^\\\s"'<>]+/g, '<home>')
-    .replace(/[A-Za-z]:\/Users\/[^/\s"'<>]+/g, '<home>');
-  return out;
+  return redactText(input, { ...opts, homeDir: opts.homeDir ?? safeHome() });
 }
-
-function splitReplace(s: string, find: string, rep: string): string {
-  return s.split(find).join(rep);
-}
-
 function safeHome(): string | undefined {
   try {
     return os.homedir();

@@ -48,7 +48,7 @@ See the [quickstart](docs/quickstart.md) to build a tarball for offline installa
 Example output (real, from [`fixtures/synthetic/nx-monorepo`](fixtures/synthetic/nx-monorepo)):
 
 ```text
-NgLaunch Community 1.0.2 · doctor
+NgLaunch Community 1.1.0 · doctor
 Workspace: nx-integrated, npm-workspaces · package manager npm · 3 project(s)
 Versions: Angular 19.2.14 (resolved) · Nx 20.8.2 (resolved)
 
