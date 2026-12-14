@@ -64,10 +64,8 @@ export class FsFileSource implements FileSource {
     direct = false,
   ): Promise<string | undefined> {
     const normalized = normalizeRelative(rel);
-    const real = await resolveReadable(this.root, normalized);
+    const real = await resolveReadable(this.root, normalized, direct);
     if (!real) return undefined;
-    if (direct && real !== path.join(this.root, ...normalized.split('/')))
-      throw new NgLaunchError('E_PATH_DENIED', 'Observation files cannot be symbolic links');
     const before = await lstat(real);
     if (!before.isFile()) return undefined;
     if (before.nlink !== 1) throw new NgLaunchError('E_PATH_DENIED', 'Refusing a hard-linked input');

@@ -1,4 +1,4 @@
-import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, expect, it } from 'vitest';
@@ -44,4 +44,21 @@ it.skipIf(process.platform === 'win32')('refuses JSON symlink aliases in both tr
   symlinkSync('sample.json', join(root, 'linked.json'));
   await expect(run({ ...files, requirements: 'linked.json' })).rejects.toThrow(/symbolic/);
   await expect(readInputFile(root, 'linked.json', 1024, true)).rejects.toThrow(/symbolic/);
+});
+
+it('accepts a canonical workspace root but rejects a nested directory alias on all platforms', async () => {
+  const nested = join(root, 'direct');
+  mkdirSync(nested);
+  writeFileSync(
+    join(nested, files.requirements),
+    JSON.stringify({ ...ctx, checks: [{ ...row, source: 'report', policy: { tool: 'jest', major: 29 } }] }),
+  );
+  writeFileSync(join(nested, files.observations), JSON.stringify({ ...ctx, observations: [] }));
+  const inputs = (folder: string) => ({
+    requirements: folder + '/checks.json',
+    observations: folder + '/facts.json',
+  });
+  expect((await run(inputs('direct'))).observations!.checks[0]!.status).toBe('unknown');
+  symlinkSync(nested, join(root, 'alias'), process.platform === 'win32' ? 'junction' : 'dir');
+  await expect(run(inputs('alias'))).rejects.toThrow(/symbolic/);
 });
