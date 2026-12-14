@@ -147,7 +147,7 @@
 
 ## NGL-D001
 
-**Unmet peer dependency** · community · dependencies · default severity medium · revision 1
+**Unmet peer dependency** · community · dependencies · default severity medium · revision 2
 
 - **Why it matters:** A package declares a peer range that the version resolved for it does not satisfy; this commonly breaks Angular builds after partial upgrades.
 - **How to fix:** Upgrade or downgrade the peer (or the package requiring it) so the resolved peer version satisfies the declared range. Avoid --force/--legacy-peer-deps.
@@ -255,9 +255,9 @@
 
 ## NGL-G009
 
-**Target option references a missing file** · community · configuration · default severity high · revision 2
+**Target option references a missing file** · community · configuration · default severity high · revision 3
 
-- **Why it matters:** A missing tsConfig or entry file can break a build or test, even in one named configuration.
+- **Why it matters:** A missing tsConfig, entry file or file replacement can break a build or test, even in one named configuration.
 - **How to fix:** Correct the path in the indicated options or named configuration, or restore the file.
 - **False positives / when to ignore:** Paths generated before a build. Unresolved interpolation tokens are skipped.
 - **Sources:** <https://angular.dev/reference/configs/workspace-config>

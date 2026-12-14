@@ -37,7 +37,7 @@ export function evaluatePolicy(findings: Finding[], policy: Policy, pctx: Policy
   const expiredAllows: string[] = [];
   const nowMs = pctx.now.getTime();
   const activeAllows = policy.allow.filter((a) => {
-    if (a.expires && Date.parse(`${a.expires}T23:59:59Z`) < nowMs) {
+    if (a.expires && Date.parse(`${a.expires}T23:59:59.999Z`) < nowMs) {
       expiredAllows.push(`${a.rule}${a.fingerprint ? `:${a.fingerprint}` : ''} (expired ${a.expires})`);
       return false;
     }

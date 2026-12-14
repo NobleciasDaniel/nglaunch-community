@@ -355,6 +355,17 @@ export const ImpactReport = z.object({
       confidence: Confidence,
     }),
   ),
+  removedDependencies: z
+    .array(
+      z.object({
+        project: z.string(),
+        dependency: z.string(),
+        path: z.string(),
+        kind: z.enum(['manifest', 'project']),
+      }),
+    )
+    .optional(),
+  graphCoverage: z.object({ base: CheckStatus, head: CheckStatus }).optional(),
   globalChanges: z.array(z.string()),
   graphSource: z.array(z.string()),
   suggestedValidation: z.array(z.string()),
@@ -368,6 +379,26 @@ export const ComparisonReport = z.object({
   tool: ToolInfo,
   base: z.object({ ref: z.string(), oid: z.string().optional(), label: z.string() }),
   head: z.object({ ref: z.string(), oid: z.string().optional(), label: z.string() }),
+  requestedBaseOid: z.string().optional(),
+  rootChanges: z.array(z.object({ project: z.string(), before: z.string(), after: z.string() })).optional(),
+  budgetChanges: z
+    .array(
+      z.object({
+        project: z.string(),
+        path: z.string(),
+        target: z.string(),
+        configuration: z.string().optional(),
+        type: z.string(),
+        name: z.string().optional(),
+        threshold: z.string(),
+        before: z.string().optional(),
+        after: z.string().optional(),
+        beforePointer: z.string().optional(),
+        afterPointer: z.string().optional(),
+        change: z.enum(['added', 'removed', 'increased', 'decreased', 'changed']),
+      }),
+    )
+    .optional(),
   newFindings: z.array(Finding),
   resolvedFindings: z.array(Finding),
   changedFindings: z.array(z.object({ before: Finding, after: Finding, changes: z.array(z.string()) })),
@@ -406,14 +437,17 @@ export const Baseline = z.object({
 });
 export type Baseline = z.infer<typeof Baseline>;
 
+const calendarDay = z.iso.date();
+export const ExpiryDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((day) => calendarDay.safeParse(day).success, 'Expected a valid calendar date');
+
 export const PolicyAllow = z.object({
   rule: z.string(),
   fingerprint: z.string().optional(),
   reason: z.string().min(3),
-  expires: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
+  expires: ExpiryDate.optional(),
 });
 
 export const Policy = z.object({
@@ -453,6 +487,66 @@ export const PolicyEvaluation = z.object({
 });
 export type PolicyEvaluation = z.infer<typeof PolicyEvaluation>;
 
+const SuiteLabel = z
+  .string()
+  .min(1)
+  .max(128)
+  .regex(/^[A-Za-z0-9@][A-Za-z0-9._@/-]*$/);
+const RunRevision = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i);
+export const EvidenceExpectations = z.strictObject({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  requiredSuites: z
+    .array(
+      z.strictObject({
+        project: SuiteLabel,
+        id: SuiteLabel,
+        requiredShards: z.array(SuiteLabel).min(1).max(8),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+export const EvidenceProvenance = z.strictObject({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  executionId: SuiteLabel,
+  revision: RunRevision,
+  artifacts: z
+    .array(
+      z.strictObject({
+        input: z.number().int().min(0).max(7),
+        project: SuiteLabel,
+        suite: SuiteLabel,
+        role: z.enum(['shard', 'aggregate']),
+        shard: SuiteLabel.optional(),
+      }),
+    )
+    .max(8),
+});
+const EvidenceAssessment = z.object({
+  provenance: EvidenceProvenance.optional(),
+  executionId: SuiteLabel,
+  revision: RunRevision,
+  status: z.enum(['pass', 'fail', 'unknown']),
+  suites: z.array(
+    z.object({
+      project: SuiteLabel,
+      id: SuiteLabel,
+      requiredShards: z.array(SuiteLabel),
+      receivedShards: z.array(SuiteLabel),
+      missingShards: z.array(SuiteLabel),
+      inputs: z.array(z.number().int()),
+      status: z.enum(['pass', 'fail', 'unknown']),
+    }),
+  ),
+  issues: z.array(
+    z.object({
+      code: z.enum(['missing', 'duplicate', 'conflict', 'context', 'unbound', 'inconclusive']),
+      detail: z.string(),
+    }),
+  ),
+});
+export type EvidenceAssessment = z.infer<typeof EvidenceAssessment>;
+
 export const ValidationResult = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   reportType: z.literal('validation'),
@@ -469,6 +563,7 @@ export const ValidationResult = z.object({
   resolved: z.array(z.object({ fingerprint: z.string(), ruleId: z.string(), title: z.string() })),
   persisting: z.number().int(),
   coverage: CheckStatus,
+  evidenceAssessment: EvidenceAssessment.optional(),
   externalEvidence: z.array(
     z.object({ path: z.string(), kind: z.string(), status: CheckStatus, detail: z.string() }),
   ),
@@ -490,5 +585,7 @@ export const CONTRACTS = {
   Baseline,
   Policy,
   ScanResult,
+  EvidenceExpectations,
+  EvidenceProvenance,
   ValidationResult,
 } as const;

@@ -12,6 +12,8 @@
     "Baseline": "baseline.schema.json",
     "Policy": "policy.schema.json",
     "ScanResult": "scan-result.schema.json",
+    "EvidenceExpectations": "evidence-expectations.schema.json",
+    "EvidenceProvenance": "evidence-provenance.schema.json",
     "ValidationResult": "validation-result.schema.json"
   }
 }

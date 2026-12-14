@@ -3,6 +3,7 @@ import {
   type Capability,
   type CheckStatus,
   type Edition,
+  ExpiryDate,
   type FileSource,
   type Finding,
   isRecord,
@@ -86,10 +87,14 @@ export async function loadConfig(source: FileSource): Promise<NgLaunchConfig | u
       }
       const sup: Suppression = { rule: s.rule, reason: s.reason };
       if (typeof s.fingerprint === 'string') sup.fingerprint = s.fingerprint;
-      if (typeof s.expires === 'string') {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(s.expires))
-          throw new NgLaunchError('E_CONFIG', `${CONFIG_FILE}: expires must be YYYY-MM-DD`);
-        sup.expires = s.expires;
+      if (s.expires !== undefined) {
+        const expires = ExpiryDate.safeParse(s.expires);
+        if (!expires.success)
+          throw new NgLaunchError(
+            'E_CONFIG',
+            `${CONFIG_FILE}: expires must be YYYY-MM-DD (valid calendar date)`,
+          );
+        sup.expires = expires.data;
       }
       cfg.suppressions.push(sup);
     }

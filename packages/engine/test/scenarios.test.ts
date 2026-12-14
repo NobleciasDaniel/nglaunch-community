@@ -430,3 +430,116 @@ describe('named build configurations', () => {
     expect(ids.has('NGL-G009')).toBe(true);
   });
 });
+
+describe('release preflight regressions', () => {
+  it.each([
+    ['14.2.0-next.0', '^14.0.0', true],
+    ['14.2.0-next.1', '^14.2.0-next.0', false],
+    ['14.3.0-next.0', '^14.2.0-next.0', true],
+    ['15.0.0', '^14.0.0', true],
+    ['14.1.1', '^14.0.0', false],
+  ] as const)('checks a resolved peer %s against %s', async (version, range, conflict) => {
+    const core = '@angular/compiler-cli',
+      builder = '@angular-devkit/build-angular';
+    const pkg = { name: 'app', dependencies: { [core]: version, [builder]: '14.1.1' } };
+    const dir = ws({
+      'package.json': pkg,
+      'package-lock.json': {
+        lockfileVersion: 3,
+        packages: {
+          '': pkg,
+          ['node_modules/' + builder]: { version: '14.1.1', peerDependencies: { [core]: range } },
+          ['node_modules/' + core]: { version },
+        },
+      },
+    });
+    const { result } = await run(dir);
+    const finding = result.findings.find((f) => f.ruleId === 'NGL-D001');
+    expect(!!finding).toBe(conflict);
+    if (conflict)
+      expect(finding).toMatchObject({
+        actual: core + '@' + version,
+        expected: range,
+        source: { ruleRevision: 'NGL-D001@2' },
+      });
+  });
+  it('reports missing replacement inputs and outputs per variant, skips dynamic and private paths', async () => {
+    const dir = ws({
+      'package.json': { name: 'a' },
+      'src/main.ts': '',
+      'angular.json': {
+        projects: {
+          'a/b': {
+            root: '',
+            architect: {
+              build: {
+                builder: '@angular/build:application',
+                options: { fileReplacements: [{ replace: 'src/main.ts', with: 'src/main.ts' }] },
+                configurations: {
+                  'prod/~': {
+                    fileReplacements: [
+                      { replace: '{projectRoot}/src/main.ts', with: '{workspaceRoot}/src/prod.ts' },
+                      { replace: 'src/other.ts', with: '$ENV_FILE' },
+                      { replace: '../outside', with: '.env' },
+                      null,
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    const f = (await run(dir)).result.findings.filter((v) => v.ruleId === 'NGL-G009');
+    expect(f.map((v) => v.evidence[0]?.pointer).sort()).toEqual(
+      ['0/with', '1/replace'].map(
+        (s) => '/projects/a~1b/architect/build/configurations/prod~1~0/fileReplacements/' + s,
+      ),
+    );
+    expect(new Set(f.map((v) => v.fingerprint)).size).toBe(2);
+    writeFileSync(join(dir, 'src/prod.ts'), '');
+    writeFileSync(join(dir, 'src/other.ts'), '');
+    expect((await run(dir)).ids.has('NGL-G009')).toBe(false);
+  });
+  it('checks Nx project replacements without interpreting unrelated custom options', async () => {
+    const opts = {
+      fileReplacements: [{ replace: '{projectRoot}/before.ts', with: '{projectRoot}/after.ts' }],
+    };
+    const dir = ws({
+      'package.json': { name: 'app' },
+      'nx.json': {},
+      'apps/demo/project.json': {
+        name: 'demo',
+        targets: {
+          build: { executor: '@nx/angular:application', options: opts },
+          other: { executor: 'custom:pack', options: opts },
+        },
+      },
+    });
+    const out = (await run(dir)).result.findings.filter((v) => v.ruleId === 'NGL-G009');
+    expect(out).toHaveLength(2);
+    expect(out.every((f) => f.path === 'apps/demo/project.json' && f.title.includes('apps/demo/'))).toBe(
+      true,
+    );
+  });
+});
+it('matches an npm alias only when a lockfile slot corroborates the mapping', async () => {
+  const alias = '@typescript/lib-dom',
+    target = '@types/web';
+  const manifest = { name: 'app', dependencies: { [alias]: 'npm:' + target + '@^0.0.99' } };
+  for (const location of [alias, target]) {
+    const dir = ws({
+      'package.json': manifest,
+      'package-lock.json': {
+        lockfileVersion: 3,
+        packages: { '': manifest, ['node_modules/' + location]: { name: target, version: '0.0.99' } },
+      },
+    });
+    const model = await buildWorkspaceModel(new FsFileSource(dir), {});
+    const result = explainPackage(model, alias, 'community');
+    expect(result.aliases).toMatchObject([{ alias, target }]);
+    expect(result.instances.length).toBe(location === alias ? 1 : 0);
+    expect(explainPackage(model, target, 'pro').aliases).toEqual(result.aliases);
+  }
+});

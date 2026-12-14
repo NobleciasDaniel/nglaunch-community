@@ -117,7 +117,8 @@ export class RuleRegistry<Ctx> {
     const now = config.now ?? new Date();
     const active: Suppression[] = [];
     for (const s of config.suppressions ?? []) {
-      if (s.expires && Date.parse(`${s.expires}T23:59:59Z`) < now.getTime()) out.expiredSuppressions.push(s);
+      if (s.expires && Date.parse(`${s.expires}T23:59:59.999Z`) < now.getTime())
+        out.expiredSuppressions.push(s);
       else active.push(s);
     }
     for (const rule of this.list()) {

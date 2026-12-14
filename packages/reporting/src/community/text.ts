@@ -204,6 +204,8 @@ export function renderScanMarkdown(
 export function renderPackageText(e: PackageExplanation, color = false): string {
   const st = createStyle(color);
   const lines = [st.bold(`Why is ${clean(e.package)} installed?`), ''];
+  for (const a of e.aliases ?? [])
+    lines.push(clean(`Alias: ${a.alias} -> ${a.target} (${a.source}, ${a.field}, ${a.spec})`));
   if (e.declared.length) {
     lines.push('Declared:');
     for (const d of e.declared) lines.push(`  ${clean(d.source)} ${d.field}: ${clean(d.spec)}`);
@@ -331,9 +333,26 @@ export function renderComparisonText(c: ComparisonReport, o: TextOptions = DEFAU
     lines.push('');
   }
   if (c.resolvedFindings.length) {
-    lines.push(st.green('Resolved findings:'));
+    lines.push(
+      c.coverage.head === 'pass' && c.coverage.base === 'pass'
+        ? st.green('Resolved findings:')
+        : st.yellow('Absent in head (partial coverage):'),
+    );
     for (const f of c.resolvedFindings) lines.push(`  ${f.ruleId} ${clean(f.title)}`);
     lines.push('');
+  }
+  for (const root of c.rootChanges?.slice(0, 30) ?? [])
+    lines.push(
+      clean(`Project root changed: ${root.project} · ${root.before || '.'} -> ${root.after || '.'}`),
+    );
+  if (c.budgetChanges?.length) {
+    lines.push(st.bold('Declared budget changes:'));
+    for (const v of c.budgetChanges.slice(0, o.verbose ? 500 : 30))
+      lines.push(
+        clean(
+          `  ${v.project} / ${v.target} / ${v.configuration ?? 'options'} · ${v.type} ${v.name ?? ''} ${v.threshold}: ${v.before ?? '(absent)'} -> ${v.after ?? '(absent)'} (${v.change}) · ${v.path}#${v.afterPointer ?? v.beforePointer}`,
+        ),
+      );
   }
   if (c.versionDrift.length) {
     lines.push(st.bold('Version drift:'));
@@ -357,6 +376,10 @@ export function renderImpactText(r: ImpactReport, color = false): string {
     lines.push(
       `  ${p.impact === 'direct' ? st.red('direct') : p.impact === 'transitive' ? st.yellow('transitive') : st.dim('uncertain')} ${clean(p.name)} (${p.confidence}) — ${p.reasons.slice(0, 3).map(clean).join('; ')}`,
     );
+  for (const d of r.removedDependencies?.slice(0, 30) ?? [])
+    lines.push(clean(`  Previous link removed: ${d.project} -> ${d.dependency} (${d.path})`));
+  if (r.graphCoverage)
+    lines.push(`Graph coverage · base ${r.graphCoverage.base} · head ${r.graphCoverage.head}`);
   if (!r.projects.length) lines.push('  No projects affected by the changed files.');
   if (r.globalChanges.length) lines.push('', `Global changes: ${r.globalChanges.map(clean).join(', ')}`);
   if (r.suggestedValidation.length)
@@ -377,6 +400,15 @@ export function renderValidationText(v: ValidationResult, o: TextOptions = DEFAU
   lines.push(...findingsBlock(st, v.newFindings, o));
   for (const e of v.externalEvidence)
     lines.push(`Evidence ${clean(e.path)} (${e.kind}): ${e.status} — ${clean(e.detail)}`);
+  if (v.evidenceAssessment) {
+    const a = v.evidenceAssessment;
+    lines.push(`Required suites: ${a.status} · run ${clean(a.executionId)} · ${clean(a.revision)}`);
+    for (const s of a.suites)
+      lines.push(
+        `  ${clean(s.project)}/${clean(s.id)}: ${s.status} (${s.receivedShards.length}/${s.requiredShards.length} shards)`,
+      );
+    for (const i of a.issues) lines.push(`  ${i.code}: ${clean(i.detail)}`);
+  }
   if (v.policy)
     lines.push(
       `Policy: ${v.policy.outcome.toUpperCase()} (exit ${v.policy.exitCode})`,

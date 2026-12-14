@@ -1,0 +1,57 @@
+{
+  "$id": "https://nglaunch.invalid/schemas/v1/evidence-expectations.schema.json",
+  "title": "NgLaunch EvidenceExpectations",
+  "description": "NgLaunch EvidenceExpectations contract, schemaVersion 1.0.0. Generated from packages/core/src/schemas.ts; do not edit.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "requiredSuites": {
+      "minItems": 1,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+          },
+          "requiredShards": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9@][A-Za-z0-9._@/-]*$"
+            }
+          }
+        },
+        "required": [
+          "project",
+          "id",
+          "requiredShards"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "requiredSuites"
+  ],
+  "additionalProperties": false
+}

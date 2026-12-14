@@ -14,6 +14,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
 } from 'node:fs';
@@ -85,6 +86,7 @@ for (const edition of EDITIONS) {
     'README.md',
     'package.json',
     'THIRD_PARTY_NOTICES.md',
+    ...(edition === 'pro' ? ['studio.html'] : []),
     ...manifest.files.filter((f) => f.startsWith('LICENSE')),
     manifest.bin[command],
     ...readdirSync(join(ROOT, 'schemas/v1')).map((f) => 'schemas/v1/' + f),
@@ -94,7 +96,9 @@ for (const edition of EDITIONS) {
   assert.equal(dry.integrity, info.integrity);
   assert.ok(info.files.some((f) => f.path === 'LICENSE'));
   assert.ok(info.files.some((f) => f.path === 'THIRD_PARTY_NOTICES.md'));
-  const bad = info.files.map((f) => `package/${f.path}`).filter((p) => !ALLOWED.some((r) => r.test(p)));
+  const bad = info.files
+    .map((f) => `package/${f.path}`)
+    .filter((p) => !(edition === 'pro' && p === 'package/studio.html') && !ALLOWED.some((r) => r.test(p)));
   if (bad.length) throw new Error(`${edition}: unexpected files in tarball: ${bad.join(', ')}`);
   if (edition === 'community' && info.files.some((f) => f.path.includes('LICENSE-PRO')))
     throw new Error('Pro license in Community tarball');
@@ -166,6 +170,23 @@ try {
         cwd: work,
         shell: process.platform === 'win32',
       });
+    assert.equal(existsSync(join(installed, 'studio.html')), edition === 'pro');
+    if (edition === 'pro') {
+      const path = run(['studio']);
+      assert.equal(path.status, 0, path.stderr);
+      assert.equal(
+        realpathSync.native(path.stdout.trim()),
+        realpathSync.native(join(installed, 'studio.html')),
+      );
+      const page = readFileSync(join(installed, 'studio.html'), 'utf8');
+      for (const tag of ['style', 'script']) {
+        const body = page.split('<' + tag + '>')[1].split('</' + tag + '>')[0];
+        assert.ok(
+          page.includes(tag + "-src 'sha256-" + createHash('sha256').update(body).digest('base64') + "'"),
+        );
+      }
+      assert.ok(page.includes("connect-src 'none'") && !page.includes('unsafe-inline'));
+    }
     const v = run(['--version']);
     if (v.status !== 0 || v.stdout.trim() !== `${bin} ${version} (${edition})`)
       throw new Error(`${bin} --version failed: ${v.stderr}`);

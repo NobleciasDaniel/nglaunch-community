@@ -135,6 +135,71 @@
         "additionalProperties": false
       }
     },
+    "removedDependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "dependency": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "manifest",
+              "project"
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "dependency",
+          "path",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "graphCoverage": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "warn",
+            "unknown",
+            "not_applicable",
+            "skipped",
+            "partial"
+          ]
+        },
+        "head": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "warn",
+            "unknown",
+            "not_applicable",
+            "skipped",
+            "partial"
+          ]
+        }
+      },
+      "required": [
+        "base",
+        "head"
+      ],
+      "additionalProperties": false
+    },
     "globalChanges": {
       "type": "array",
       "items": {

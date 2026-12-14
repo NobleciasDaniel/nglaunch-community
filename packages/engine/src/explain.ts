@@ -1,4 +1,4 @@
-import { formatPath, type WorkspaceModel } from '@nglaunch/adapters';
+import { DEP_FIELDS, formatPath, type WorkspaceModel } from '@nglaunch/adapters';
 import { type Edition, NgLaunchError, type RuleMeta } from '@nglaunch/core';
 import { A001, A002 } from './audit.js';
 import { communityRules } from './scan.js';
@@ -6,6 +6,7 @@ import { communityRules } from './scan.js';
 export interface PackageExplanation {
   package: string;
   declared: { source: string; field: string; spec: string }[];
+  aliases?: { source: string; field: string; alias: string; target: string; spec: string }[];
   instances: {
     id: string;
     version: string;
@@ -36,10 +37,19 @@ export function explainPackage(
       .filter((f) => m[f][name])
       .map((f) => ({ source: m.path, field: f, spec: m[f][name]! })),
   );
+  const aliases: NonNullable<PackageExplanation['aliases']> = [];
+  for (const m of model.manifests)
+    for (const field of DEP_FIELDS)
+      for (const [alias, spec] of Object.entries(m[field])) {
+        const target = /^npm:((?:@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*)(?:@[^\s]+)?$/i.exec(spec)?.[1];
+        if (target && target !== alias && (name === alias || target === name))
+          aliases.push({ source: m.path, field, alias, target, spec });
+      }
   const idx = model.graph;
   const out: PackageExplanation = {
     package: name,
     declared,
+    ...(aliases.length ? { aliases } : {}),
     instances: [],
     peerRequirements: [],
     limitations: [],
@@ -51,7 +61,17 @@ export function explainPackage(
   out.graphSource = idx.graph.source;
   if (maxDepth !== undefined)
     out.limitations.push(`Dependency paths and counts include at most ${maxDepth} hops from the importer.`);
-  for (const n of idx.byName.get(name) ?? []) {
+  const matches = new Set(idx.byName.get(name) ?? []);
+  for (const alias of aliases) {
+    if (alias.alias !== name) continue;
+    // A declaration alone does not prove a resolution. Require a matching installation slot.
+    const slot = 'node_modules/' + name;
+    const local = alias.source.slice(0, -'package.json'.length) + slot;
+    for (const node of idx.byName.get(alias.target) ?? []) {
+      if (node.paths.includes(slot) || node.paths.includes(local)) matches.add(node);
+    }
+  }
+  for (const n of matches) {
     const all = idx.pathsTo(n.id, Math.max(limit, 50), undefined, maxDepth);
     const inst: PackageExplanation['instances'][number] = {
       id: n.id,
@@ -70,7 +90,12 @@ export function explainPackage(
   if (edition === 'community' && out.instances.some((i) => i.totalPaths > 1)) {
     out.limitations.push('Community shows one dependency path per instance; NgLaunch Pro shows all paths.');
   }
-  if (!out.instances.length) out.limitations.push(`${name} is not present in ${idx.graph.source}.`);
+  if (!out.instances.length)
+    out.limitations.push(
+      aliases.length
+        ? `No matching alias resolution confirmed in ${idx.graph.source}.`
+        : `${name} is not present in ${idx.graph.source}.`,
+    );
   return out;
 }
 

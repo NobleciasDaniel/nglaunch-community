@@ -2,6 +2,7 @@ import type { FileSource } from '@nglaunch/core';
 import {
   asString,
   type FindingDraft,
+  isDeniedPath,
   isRecord,
   normalizeRelative,
   type RuleDefinition,
@@ -479,7 +480,7 @@ export const G008: Rule = {
 
 // Preserve exact JSON pointers, including project names such as @scope/app.
 const pointerKey = (key: string) => key.replaceAll('~', '~0').replaceAll('/', '~1');
-function* projectTargets(ctx: AnalysisContext) {
+export function* projectTargets(ctx: AnalysisContext) {
   function* entries(project: string, cfg: string, prefix: string, root: string, targets: unknown) {
     if (!isRecord(targets) || !inScope(ctx, project)) return;
     for (const [name, target] of Object.entries(targets)) {
@@ -518,15 +519,36 @@ const hasTargets = (ctx: AnalysisContext) =>
     ? (true as const)
     : 'no static target metadata';
 
+// Existence checks only. File contents and executable configuration stay out of scope.
+function* fileOptions(options: Record<string, unknown>, target: Record<string, unknown>) {
+  for (const key of ['tsConfig', 'main', 'browser'])
+    yield { key, pointerKey: key, raw: asString(options[key]) };
+  const builder = asString(target.builder) ?? asString(target.executor);
+  if (builder && !/^@(?:angular(?:-devkit)?\/(?:build|build-angular)|(?:nx|nrwl)\/angular):/.test(builder))
+    return;
+  if (!Array.isArray(options.fileReplacements)) return;
+  for (const [index, item] of options.fileReplacements.entries()) {
+    if (!isRecord(item)) continue;
+    for (const field of ['replace', 'with']) {
+      yield {
+        key: `fileReplacements.` + field,
+        pointerKey: `fileReplacements/` + index + '/' + field,
+        raw: asString(item[field]),
+      };
+    }
+  }
+}
+
 export const G009: Rule = {
   id: 'NGL-G009',
   category: 'configuration',
   title: 'Target option references a missing file',
   defaultSeverity: 'high',
   edition: 'community',
-  revision: '2',
+  revision: '3',
   docs: {
-    rationale: 'A missing tsConfig or entry file can break a build or test, even in one named configuration.',
+    rationale:
+      'A missing tsConfig, entry file or file replacement can break a build or test, even in one named configuration.',
     fix: 'Correct the path in the indicated options or named configuration, or restore the file.',
     falsePositives: 'Paths generated before a build. Unresolved interpolation tokens are skipped.',
     sources: ['https://angular.dev/reference/configs/workspace-config'],
@@ -539,13 +561,12 @@ export const G009: Rule = {
       if (isRecord(target.configurations)) variants.push(...Object.entries(target.configurations));
       for (const [variant, options] of variants) {
         if (!isRecord(options)) continue;
-        for (const key of ['tsConfig', 'main', 'browser']) {
-          const raw = asString(options[key]);
+        for (const { key, pointerKey: optionPointer, raw } of fileOptions(options, target)) {
           if (!raw) continue;
           const v = raw.replaceAll('{projectRoot}', () => root || '.').replace(/\{workspaceRoot\}\/?/g, '');
           if (/[{}$]/.test(v)) continue;
           const rel = joinRel('', v);
-          if (!rel || (await ctx.model.source.exists(rel))) continue;
+          if (!rel || isDeniedPath(rel) || (await ctx.model.source.exists(rel))) continue;
           const scope = variant === undefined ? 'options' : `configurations/${pointerKey(variant)}`;
           out.push({
             identity: variant === undefined ? [project, name, key, rel] : [project, name, scope, key, rel],
@@ -558,7 +579,7 @@ export const G009: Rule = {
               {
                 kind: 'config',
                 path: cfg,
-                pointer: `${pointer}/${scope}/${key}`,
+                pointer: `${pointer}/${scope}/${optionPointer}`,
                 excerpt: `"${key}": "${raw}"`,
               },
             ],

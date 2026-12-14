@@ -403,3 +403,17 @@ describe('policy', () => {
     expect(isBaselineLike(null)).toBe(false);
   });
 });
+
+describe('calendar dates in policy exceptions', () => {
+  it('rejects nonexistent days and accepts a leap day', () => {
+    const policy = (expires: string) =>
+      parsePolicy(JSON.stringify({ allow: [{ rule: 'NGL-X001', reason: 'test', expires }] }), 'p');
+    for (const v of ['2099-02-29', '2099-13-01', '2099-04-31'])
+      expect(() => policy(v)).toThrow(/Invalid policy/);
+    const p = policy('2028-02-29');
+    const run = (t: string) =>
+      evaluatePolicy([mk({}, ['test'])], p, { coverageIncomplete: false, now: new Date(t) }).exitCode;
+    expect(run('2028-02-29T23:59:59.999Z')).toBe(0);
+    expect(run('2028-03-01T00:00:00.000Z')).toBe(1);
+  });
+});

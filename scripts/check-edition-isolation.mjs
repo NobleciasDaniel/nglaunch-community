@@ -15,6 +15,8 @@ for (const i of inputs) {
     problems.push(`Pro source bundled into Community: ${i}`);
 }
 const community = readFileSync(join(ROOT, 'dist/community/bin/nglaunch.mjs'), 'utf8');
+if (existsSync(join(ROOT, 'dist/community/studio.html')) || community.includes('studio.html'))
+  problems.push('Private viewer leaked into Community');
 const hasPro = existsSync(join(ROOT, 'dist/pro/bin/nglaunch-pro.mjs'));
 const pro = hasPro ? readFileSync(join(ROOT, 'dist/pro/bin/nglaunch-pro.mjs'), 'utf8') : undefined;
 const PRO_ONLY = [
